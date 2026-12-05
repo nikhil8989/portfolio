@@ -4,6 +4,10 @@
   const data = window.RESUME_DATA;
   if (!data) return;
 
+  const prefersReducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   function escapeHtml(value) {
     return String(value)
       .replace(/&/g, "&amp;")
@@ -15,17 +19,17 @@
 
   function renderSectionHeader(indexLabel, title, subtitle) {
     return `
-      <div class="mb-8">
+      <div class="reveal mb-10">
         <div class="inline-flex items-center gap-3">
-          <span class="px-3 py-1 rounded-full font-mono text-xs font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/25">
+          <span class="px-2.5 py-1 rounded-full font-mono text-[11px] font-medium tracking-wide bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
             ${escapeHtml(indexLabel)}
           </span>
-          <span class="w-10 h-px bg-sky-500/40"></span>
+          <span class="w-8 h-px bg-slate-300 dark:bg-white/15"></span>
         </div>
         <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-3 text-slate-900 dark:text-slate-50">
           ${escapeHtml(title)}
         </h2>
-        <p class="mt-2 max-w-2xl text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+        <p class="mt-2 max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
           ${escapeHtml(subtitle)}
         </p>
       </div>
@@ -33,26 +37,152 @@
   }
 
   function renderBadge(label, colorHex) {
-    const customStyle = colorHex
-      ? `style="border-color: ${colorHex}45; background-color: ${colorHex}14; color: ${colorHex};"`
-      : "";
-    const defaultClasses = colorHex
-      ? "px-2.5 py-1 rounded-lg font-mono text-xs border"
-      : "px-2.5 py-1 rounded-lg font-mono text-xs bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25";
-    return `<span class="${defaultClasses}" ${customStyle}>${escapeHtml(label)}</span>`;
+    if (colorHex) {
+      return `<span class="px-2.5 py-1 rounded-lg font-mono text-[11px] border" style="border-color: ${colorHex}3D; background-color: ${colorHex}12; color: ${colorHex};">${escapeHtml(label)}</span>`;
+    }
+    return `<span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-slate-100 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.08]">${escapeHtml(label)}</span>`;
   }
 
-  function metricIconSvg(type) {
-    const icons = {
-      timeline:
-        '<path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5" />',
-      layers:
-        '<path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zm0 9l10-5M2 12l10 5 10-5M2 17l10 5 10-5" />',
-      zap: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />',
-      shield:
-        '<path stroke-linecap="round" stroke-linejoin="round" d="M12 2l8 4v6c0 5.25-3.4 9.74-8 11-4.6-1.26-8-5.75-8-11V6l8-4zm-2 10l2 2 4-4" />',
+  function renderPhonePreviewScreen(project) {
+    const mockups = {
+      "pharma-crm": `
+        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+          <div class="flex items-center justify-between text-[10px] font-mono text-sky-400">
+            <span>GEO-FENCE ACTIVE</span>
+            <span>HIVE OFFLINE SYNC</span>
+          </div>
+          <div class="mt-3 flex items-center justify-center py-3 relative">
+            <span class="w-16 h-16 rounded-full border border-sky-400/40 absolute animate-radar"></span>
+            <span class="w-16 h-16 rounded-full border border-sky-400/30 absolute animate-radar-delayed"></span>
+            <div class="w-10 h-10 rounded-full bg-sky-400/20 border border-sky-400 flex items-center justify-center text-sky-300">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
+                <circle cx="12" cy="11" r="2" />
+              </svg>
+            </div>
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-2 text-[10px]">
+            <div class="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+              <p class="text-slate-400">Auth</p>
+              <p class="font-mono text-slate-100 mt-0.5">Azure AD OIDC</p>
+            </div>
+            <div class="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+              <p class="text-slate-400">Security</p>
+              <p class="font-mono text-slate-100 mt-0.5">Root + Screen Lock</p>
+            </div>
+          </div>
+        </div>
+      `,
+      vitbite: `
+        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+          <div class="flex items-center justify-between text-[10px] font-mono text-emerald-400">
+            <span>AI MACRO ENGINE</span>
+            <span>REVENUECAT PRO</span>
+          </div>
+          <div class="mt-3 flex items-center gap-3.5">
+            <svg class="w-16 h-16 shrink-0 -rotate-90" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" />
+              <circle cx="32" cy="32" r="26" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round" stroke-dasharray="163" stroke-dashoffset="36" class="animate-sparkline" />
+            </svg>
+            <div class="space-y-1 text-[10px] flex-1">
+              <div class="flex justify-between"><span class="text-slate-400">Protein</span><span class="font-mono text-slate-100">128g</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Carbs</span><span class="font-mono text-slate-100">184g</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Fats</span><span class="font-mono text-slate-100">52g</span></div>
+            </div>
+          </div>
+          <div class="mt-3 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 font-mono text-[10px] text-emerald-300">
+            Supabase Google &amp; Apple OAuth
+          </div>
+        </div>
+      `,
+      square: `
+        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+          <div class="flex items-center justify-between text-[10px] font-mono text-indigo-400">
+            <span>ORDER BOOK WS</span>
+            <span>AES-256 + PINNING</span>
+          </div>
+          <div class="mt-3 py-1">
+            <svg class="w-full h-16" viewBox="0 0 200 64" fill="none">
+              <path
+                d="M4 50 L34 42 L60 46 L88 26 L116 32 L144 14 L172 20 L196 8"
+                stroke="#818CF8"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="animate-sparkline"
+              />
+            </svg>
+          </div>
+          <div class="mt-1 grid grid-cols-2 gap-2 text-[10px]">
+            <div class="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+              <p class="text-slate-400">KYC Flow</p>
+              <p class="font-mono text-slate-100 mt-0.5">DigiLocker API</p>
+            </div>
+            <div class="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+              <p class="text-slate-400">Support</p>
+              <p class="font-mono text-slate-100 mt-0.5">Zendesk Bridge</p>
+            </div>
+          </div>
+        </div>
+      `,
+      "oh-demand-food-delivery": `
+        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+          <div class="flex items-center justify-between text-[10px] font-mono text-amber-400">
+            <span>3-APP ECOSYSTEM</span>
+            <span>LIVE POLYLINE</span>
+          </div>
+          <div class="mt-3 py-1">
+            <svg class="w-full h-16" viewBox="0 0 200 64" fill="none">
+              <path
+                d="M16 48 C56 48, 70 16, 114 24 C146 30, 160 14, 184 16"
+                stroke="#F59E0B"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                class="animate-route-flow"
+              />
+              <circle cx="16" cy="48" r="4.5" fill="#F59E0B" />
+              <circle cx="184" cy="16" r="4.5" fill="#34D399" />
+            </svg>
+          </div>
+          <div class="mt-1 grid grid-cols-3 gap-1.5 text-[9.5px] font-mono text-center">
+            <div class="py-1.5 rounded-lg bg-white/[0.04] text-slate-200">Customer</div>
+            <div class="py-1.5 rounded-lg bg-white/[0.04] text-slate-200">Driver</div>
+            <div class="py-1.5 rounded-lg bg-white/[0.04] text-slate-200">Kitchen</div>
+          </div>
+        </div>
+      `,
     };
-    return `<svg class="w-5 h-5 text-sky-500 dark:text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${icons[type] || icons.layers}</svg>`;
+
+    return `
+      <div class="phone-screen-stage space-y-3">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-wider" style="color: ${project.accent}">
+            ${escapeHtml(project.domain)}
+          </span>
+          <h3 class="font-display text-lg font-bold text-slate-50 mt-0.5">
+            ${escapeHtml(project.title)}
+          </h3>
+          <p class="text-[11px] text-slate-400 leading-snug mt-0.5">
+            ${escapeHtml(project.subtitle)}
+          </p>
+        </div>
+
+        ${mockups[project.id] || ""}
+
+        <button
+          type="button"
+          id="phone-inspect-btn"
+          data-project-id="${escapeHtml(project.id)}"
+          class="w-full py-2 px-3 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors"
+          style="background-color: ${project.accent}20; color: ${project.accent}; border: 1px solid ${project.accent}40;"
+        >
+          <span>Inspect Architecture</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    `;
   }
 
   function renderHero() {
@@ -60,76 +190,124 @@
     const container = document.getElementById("hero-container");
     if (!container) return;
 
+    const shortLabels = {
+      "pharma-crm": "Pharma",
+      vitbite: "VitBite",
+      square: "Square",
+      "oh-demand-food-delivery": "Delivery",
+    };
+
+    const initialProject = data.projects[0];
+
     container.innerHTML = `
-      <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-mono text-xs">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>${escapeHtml(profile.title)} • ${escapeHtml(profile.location)}</span>
-      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Minimalist Narrative -->
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-mono text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>${escapeHtml(profile.title)} • ${escapeHtml(profile.location)}</span>
+          </div>
 
-      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mt-5 text-slate-900 dark:text-slate-50">
-        ${escapeHtml(profile.name)}
-      </h1>
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mt-5 text-slate-900 dark:text-slate-50">
+            ${escapeHtml(profile.name)}
+          </h1>
 
-      <p class="mt-3 max-w-3xl font-display text-xl sm:text-2xl font-medium text-sky-600 dark:text-sky-400 leading-snug">
-        ${escapeHtml(profile.tagline)}
-      </p>
+          <p class="mt-3 max-w-2xl font-display text-lg sm:text-xl font-medium text-sky-600 dark:text-sky-400 leading-snug">
+            ${escapeHtml(profile.tagline)}
+          </p>
 
-      <p class="mt-5 max-w-4xl text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-        ${escapeHtml(profile.summary)}
-      </p>
+          <p class="mt-4 max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+            ${escapeHtml(profile.summary)}
+          </p>
 
-      <div class="mt-6 flex flex-wrap gap-2">
-        ${profile.coreCompetencies.map((item) => renderBadge(item)).join("")}
-      </div>
+          <div class="mt-5 flex flex-wrap gap-1.5">
+            ${profile.coreCompetencies.map((item) => renderBadge(item)).join("")}
+          </div>
 
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a
-          href="#projects"
-          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-colors shadow-sm"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-          </svg>
-          Explore Projects
-        </a>
-        <a
-          href="${escapeHtml(profile.resumeUrl)}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-12m0 12l-4-4m4 4l4-4M4 20h16" />
-          </svg>
-          Download Resume
-        </a>
-        <a
-          href="#contact"
-          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" />
-          </svg>
-          Get in Touch
-        </a>
-      </div>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a
+              href="#projects"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-400 hover:bg-slate-800 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm transition-colors"
+            >
+              <span>Explore Projects</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+              </svg>
+            </a>
+            <a
+              href="${escapeHtml(profile.resumeUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+            >
+              Download Resume
+            </a>
+            <a
+              href="#contact"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+            >
+              Contact
+            </a>
+          </div>
 
-      <div class="mt-11 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        ${profile.metrics
-          .map(
-            (m) => `
-          <div class="p-4 rounded-2xl bg-white dark:bg-brand-darkCard border border-slate-200 dark:border-slate-800 flex items-center gap-3.5">
-            <div class="p-2.5 rounded-xl bg-sky-500/10 shrink-0">
-              ${metricIconSvg(m.icon)}
-            </div>
-            <div>
-              <p class="font-display font-bold text-lg text-slate-900 dark:text-slate-50">${escapeHtml(m.value)}</p>
-              <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(m.label)}</p>
+          <!-- Minimal Inline Metrics Strip -->
+          <div class="mt-9 pt-6 border-t border-slate-200/80 dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4">
+            ${profile.metrics
+              .map(
+                (m) => `
+              <div>
+                <p class="font-display font-bold text-lg text-slate-900 dark:text-slate-50">${escapeHtml(m.value)}</p>
+                <p class="text-[11.5px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">${escapeHtml(m.label)}</p>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <!-- Right Interactive Mobile Runtime Simulator -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-end">
+          <div id="device-simulator" class="phone-tilt-stage w-full max-w-[320px]">
+            <div id="phone-shell" class="phone-shell">
+              <div class="phone-screen">
+                <!-- Mobile Status Bar & Dynamic Island -->
+                <div class="px-4 pt-3 pb-2 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                  <span>60.0 FPS</span>
+                  <div class="phone-dynamic-island flex items-center justify-end px-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400/80"></span>
+                  </div>
+                  <span>DART 3</span>
+                </div>
+
+                <!-- Live App Preview Stage -->
+                <div id="phone-screen-stage" class="px-4 py-3 min-h-[292px] flex flex-col justify-center">
+                  ${renderPhonePreviewScreen(initialProject)}
+                </div>
+
+                <!-- Mini Mobile App Dock / Tab Bar -->
+                <div class="px-2.5 py-2.5 border-t border-white/[0.07] bg-white/[0.02] grid grid-cols-4 gap-1">
+                  ${data.projects
+                    .map(
+                      (p, idx) => `
+                    <button
+                      type="button"
+                      class="phone-tab-btn px-1.5 py-1.5 rounded-lg font-mono text-[10px] transition-colors ${
+                        idx === 0
+                          ? "bg-white/10 text-white font-semibold"
+                          : "text-slate-400 hover:text-slate-200"
+                      }"
+                      data-project-index="${idx}"
+                    >
+                      ${escapeHtml(shortLabels[p.id] || p.title)}
+                    </button>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
             </div>
           </div>
-        `
-          )
-          .join("")}
+        </div>
       </div>
     `;
   }
@@ -146,7 +324,7 @@
             const hiddenClass = !initiallyExpanded && idx >= 3 ? "hidden extra-bullet" : "";
             return `
               <li class="${hiddenClass} flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                <span class="mt-2 w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                <span class="mt-2 w-1 h-1 rounded-full bg-sky-400 shrink-0"></span>
                 <span>${escapeHtml(item)}</span>
               </li>
             `;
@@ -158,53 +336,60 @@
             ? `
             <button
               type="button"
-              class="exp-toggle-btn mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-sky-600 dark:text-sky-400 hover:underline"
+              class="exp-toggle-btn mt-4 inline-flex items-center gap-1.5 text-xs font-mono text-sky-600 dark:text-sky-400 hover:underline"
               data-exp-index="${index}"
               data-expanded="${initiallyExpanded}"
               data-total="${exp.highlights.length}"
             >
               ${
                 initiallyExpanded
-                  ? "Show fewer responsibilities"
-                  : `Show all ${exp.highlights.length} responsibilities`
+                  ? "− Show fewer responsibilities"
+                  : `+ Show all ${exp.highlights.length} responsibilities`
               }
             </button>
           `
             : "";
 
         return `
-          <article class="exp-card p-6 sm:p-7 rounded-2xl bg-white dark:bg-brand-darkCard border border-slate-200 dark:border-slate-800">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50">
-                    ${escapeHtml(exp.company)}
-                  </h3>
-                  ${
-                    exp.isCurrent
-                      ? '<span class="px-2.5 py-0.5 rounded-full font-mono text-xs bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Current</span>'
-                      : ""
-                  }
+          <div class="reveal relative pl-7 sm:pl-9" style="--reveal-delay: ${index * 60}ms;">
+            <span class="absolute left-0 top-7 w-3 h-3 rounded-full border-2 ${
+              exp.isCurrent
+                ? "bg-emerald-400 border-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.6)]"
+                : "bg-slate-200 dark:bg-slate-800 border-sky-400"
+            }"></span>
+            <article class="spotlight-card p-6 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08]">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <h3 class="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
+                      ${escapeHtml(exp.company)}
+                    </h3>
+                    ${
+                      exp.isCurrent
+                        ? '<span class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">Current</span>'
+                        : ""
+                    }
+                  </div>
+                  <p class="mt-0.5 text-sm font-medium text-sky-600 dark:text-sky-400">
+                    ${escapeHtml(exp.role)} • ${escapeHtml(exp.location)}
+                  </p>
                 </div>
-                <p class="mt-1 text-base font-medium text-sky-600 dark:text-sky-400">
-                  ${escapeHtml(exp.role)} • ${escapeHtml(exp.location)}
-                </p>
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
+                  ${escapeHtml(exp.period)}
+                </span>
               </div>
-              <span class="px-3 py-1.5 rounded-lg font-mono text-xs bg-sky-500/10 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
-                ${escapeHtml(exp.period)}
-              </span>
-            </div>
 
-            <ul class="mt-5 space-y-2.5" id="exp-list-${index}">
-              ${bullets}
-            </ul>
+              <ul class="mt-4 space-y-2" id="exp-list-${index}">
+                ${bullets}
+              </ul>
 
-            ${toggleBtn}
+              ${toggleBtn}
 
-            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
-              ${exp.techTags.map((tag) => renderBadge(tag)).join("")}
-            </div>
-          </article>
+              <div class="mt-5 pt-4 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap gap-1.5">
+                ${exp.techTags.map((tag) => renderBadge(tag)).join("")}
+              </div>
+            </article>
+          </div>
         `;
       })
       .join("");
@@ -215,7 +400,9 @@
         "Work Experience",
         "Over 6 years progressing from Junior Software Engineer to Senior Flutter Engineer across enterprise CRM, fintech, AI wellness, and on-demand delivery systems."
       )}
-      <div class="space-y-5">${cards}</div>
+      <div class="relative space-y-5 before:content-[''] before:absolute before:left-[5px] before:top-8 before:bottom-8 before:w-px before:bg-slate-200 dark:before:bg-white/[0.1]">
+        ${cards}
+      </div>
     `;
 
     container.querySelectorAll(".exp-toggle-btn").forEach((btn) => {
@@ -232,8 +419,8 @@
         const nextState = !isExpanded;
         btn.setAttribute("data-expanded", String(nextState));
         btn.textContent = nextState
-          ? "Show fewer responsibilities"
-          : `Show all ${total} responsibilities`;
+          ? "− Show fewer responsibilities"
+          : `+ Show all ${total} responsibilities`;
       });
     });
   }
@@ -243,19 +430,24 @@
     if (!container) return;
 
     const cards = data.projects
-      .map(
-        (project) => `
+      .map((project, index) => {
+        const extraTechCount = project.techStack.length - 4;
+        return `
         <article
-          class="project-card p-6 sm:p-7 rounded-2xl bg-white dark:bg-brand-darkCard border border-slate-200 dark:border-slate-800 flex flex-col justify-between"
+          class="reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between"
+          style="--reveal-delay: ${index * 70}ms;"
         >
           <div>
-            <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color: ${project.accent}">
-              ${escapeHtml(project.domain)}
-            </p>
-            <h3 class="font-display text-2xl font-bold mt-1 text-slate-900 dark:text-slate-50">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color: ${project.accent}">
+                ${escapeHtml(project.domain)}
+              </p>
+              <span class="w-2 h-2 rounded-full" style="background-color: ${project.accent}"></span>
+            </div>
+            <h3 class="font-display text-2xl font-bold mt-2 text-slate-900 dark:text-slate-50">
               ${escapeHtml(project.title)}
             </h3>
-            <p class="text-sm font-semibold text-slate-700 dark:text-slate-300 mt-1">
+            <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mt-1">
               ${escapeHtml(project.subtitle)}
             </p>
             <p class="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -268,7 +460,7 @@
                 .map(
                   (h) => `
                 <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${project.accent}"></span>
+                  <span class="mt-2 w-1 h-1 rounded-full shrink-0" style="background-color: ${project.accent}"></span>
                   <span>${escapeHtml(h)}</span>
                 </li>
               `
@@ -276,27 +468,32 @@
                 .join("")}
             </ul>
 
-            <div class="mt-4 flex flex-wrap gap-2">
-              ${project.techStack.slice(0, 6).map((tech) => renderBadge(tech, project.accent)).join("")}
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              ${project.techStack.slice(0, 4).map((tech) => renderBadge(tech, project.accent)).join("")}
+              ${
+                extraTechCount > 0
+                  ? `<span class="px-2 py-1 rounded-lg font-mono text-[11px] text-slate-500 dark:text-slate-400">+${extraTechCount}</span>`
+                  : ""
+              }
             </div>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-white/[0.06]">
             <button
               type="button"
-              class="open-project-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors"
+              class="open-project-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
               style="background-color: ${project.accent}1A; color: ${project.accent};"
               data-project-id="${escapeHtml(project.id)}"
             >
+              <span>View Architecture &amp; Contributions</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h10" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
               </svg>
-              View Architecture &amp; Contributions
             </button>
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
 
     container.innerHTML = `
@@ -323,12 +520,15 @@
 
     const cards = data.skillCategories
       .map(
-        (cat) => `
-        <article class="p-6 rounded-2xl bg-white dark:bg-brand-darkCard border border-slate-200 dark:border-slate-800">
-          <h3 class="font-display text-lg font-bold text-slate-900 dark:text-slate-50">
+        (cat, index) => `
+        <article
+          class="reveal spotlight-card p-6 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08]"
+          style="--reveal-delay: ${index * 60}ms;"
+        >
+          <h3 class="font-display text-base font-bold text-slate-900 dark:text-slate-50">
             ${escapeHtml(cat.title)}
           </h3>
-          <div class="mt-4 flex flex-wrap gap-2">
+          <div class="mt-4 flex flex-wrap gap-1.5">
             ${cat.skills.map((skill) => renderBadge(skill)).join("")}
           </div>
         </article>
@@ -357,27 +557,27 @@
         "Academic Background",
         "Undergraduate engineering foundation in Computer Science."
       )}
-      <div class="p-6 sm:p-7 rounded-2xl bg-white dark:bg-brand-darkCard border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div class="reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div class="flex items-start gap-4">
-          <div class="p-3.5 rounded-xl bg-sky-500/10 text-sky-500 dark:text-sky-400 shrink-0">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="p-3 rounded-xl bg-sky-500/10 text-sky-500 dark:text-sky-400 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0v6m-6-3v3c0 1.66 2.69 3 6 3s6-1.34 6-3v-3" />
             </svg>
           </div>
           <div>
-            <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50">
+            <h3 class="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
               ${escapeHtml(education.institution)} (${escapeHtml(education.university)})
             </h3>
-            <p class="mt-1 text-base text-sky-600 dark:text-sky-400 font-medium">
+            <p class="mt-1 text-sm sm:text-base text-sky-600 dark:text-sky-400 font-medium">
               ${escapeHtml(education.degree)} • ${escapeHtml(education.location)}
             </p>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2.5">
-          <span class="px-3.5 py-2 rounded-lg font-mono text-xs bg-sky-500/10 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1.5 rounded-lg font-mono text-xs bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200">
             ${escapeHtml(education.period)}
           </span>
-          <span class="px-3.5 py-2 rounded-lg font-mono text-xs bg-sky-500/10 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+          <span class="px-3 py-1.5 rounded-lg font-mono text-xs bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200">
             GPA: ${escapeHtml(education.gpa)}
           </span>
         </div>
@@ -396,10 +596,10 @@
         "Let's Build Something High-Performance",
         "Open to Senior Flutter / Mobile Architect roles, cross-platform consulting, and technical leadership opportunities."
       )}
-      <div class="flex flex-wrap gap-3">
+      <div class="reveal flex flex-wrap gap-3">
         <a
           href="mailto:${escapeHtml(profile.email)}"
-          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-colors shadow-sm"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-400 hover:bg-slate-800 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm transition-colors"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" />
@@ -410,7 +610,7 @@
           href="${escapeHtml(profile.resumeUrl)}"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
         >
           Download Resume PDF
         </a>
@@ -421,7 +621,7 @@
             href="${escapeHtml(profile.githubUrl)}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
           >
             GitHub
           </a>
@@ -435,7 +635,7 @@
             href="${escapeHtml(profile.linkedinUrl)}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
           >
             LinkedIn
           </a>
@@ -444,14 +644,14 @@
         }
       </div>
 
-      <div class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
+      <div class="mt-10 pt-6 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-500 dark:text-slate-400">
         <p>© ${new Date().getFullYear()} ${escapeHtml(profile.name)} • Built with HTML, Tailwind CSS &amp; JavaScript</p>
         <p>${escapeHtml(profile.location)}</p>
       </div>
     `;
   }
 
-  // Project Modal Controls
+  // Project Modal Controls (with smooth spring transitions)
   const modal = document.getElementById("project-modal");
   const modalDomain = document.getElementById("modal-project-domain");
   const modalTitle = document.getElementById("modal-project-title");
@@ -459,9 +659,11 @@
   const modalBody = document.getElementById("project-modal-body");
   const modalCloseBtn = document.getElementById("project-modal-close");
   const modalBackdrop = document.getElementById("project-modal-backdrop");
+  let isModalOpen = false;
 
   function openProjectModal(project) {
     if (!modal || !modalBody) return;
+    isModalOpen = true;
     modalDomain.textContent = project.domain;
     modalDomain.style.color = project.accent;
     modalTitle.textContent = project.title;
@@ -510,13 +712,23 @@
     modal.classList.remove("hidden");
     modal.classList.add("flex");
     document.body.style.overflow = "hidden";
+    window.requestAnimationFrame(() => {
+      if (isModalOpen) modal.classList.add("is-open");
+    });
   }
 
   function closeProjectModal() {
-    if (!modal) return;
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
+    if (!modal || !isModalOpen) return;
+    isModalOpen = false;
+    modal.classList.remove("is-open");
     document.body.style.overflow = "";
+    const delay = prefersReducedMotion ? 0 : 230;
+    window.setTimeout(() => {
+      if (!isModalOpen) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }, delay);
   }
 
   modalCloseBtn?.addEventListener("click", closeProjectModal);
@@ -527,17 +739,31 @@
   const menuBtn = document.getElementById("mobile-menu-btn");
   const drawerCloseBtn = document.getElementById("mobile-drawer-close");
   const drawerBackdrop = document.getElementById("mobile-drawer-backdrop");
+  let isDrawerOpen = false;
 
   function openDrawer() {
-    drawer?.classList.remove("hidden");
-    drawer?.setAttribute("aria-hidden", "false");
+    if (!drawer) return;
+    isDrawerOpen = true;
+    drawer.classList.remove("hidden");
+    drawer.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    window.requestAnimationFrame(() => {
+      if (isDrawerOpen) drawer.classList.add("is-open");
+    });
   }
 
   function closeDrawer() {
-    drawer?.classList.add("hidden");
-    drawer?.setAttribute("aria-hidden", "true");
+    if (!drawer || !isDrawerOpen) return;
+    isDrawerOpen = false;
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    const delay = prefersReducedMotion ? 0 : 250;
+    window.setTimeout(() => {
+      if (!isDrawerOpen) {
+        drawer.classList.add("hidden");
+      }
+    }, delay);
   }
 
   menuBtn?.addEventListener("click", openDrawer);
@@ -555,8 +781,8 @@
     if (!themeIcon) return;
     const isDark = document.documentElement.classList.contains("dark");
     themeIcon.innerHTML = isDark
-      ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>'
-      : '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>';
+      ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>'
+      : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>';
   }
 
   const savedTheme = localStorage.getItem("portfolio-theme");
@@ -571,15 +797,177 @@
     syncThemeIcon();
   });
 
-  // Scroll-to-Top & Escape Key
-  const scrollTopBtn = document.getElementById("scroll-top-btn");
-  window.addEventListener("scroll", () => {
-    if (!scrollTopBtn) return;
-    scrollTopBtn.classList.toggle("hidden", window.scrollY < 420);
-  });
-  scrollTopBtn?.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  // Isolated Behavioral Modules
+  function initDeviceSimulator() {
+    const simulator = document.getElementById("device-simulator");
+    const phoneShell = document.getElementById("phone-shell");
+    const stage = document.getElementById("phone-screen-stage");
+    if (!simulator || !stage) return;
+
+    let activeIndex = 0;
+    let autoTimer = null;
+
+    function bindInspectButton() {
+      const inspectBtn = document.getElementById("phone-inspect-btn");
+      inspectBtn?.addEventListener("click", () => {
+        const id = inspectBtn.getAttribute("data-project-id");
+        const project = data.projects.find((p) => p.id === id);
+        if (project) openProjectModal(project);
+      });
+    }
+
+    function setActiveProject(index) {
+      const project = data.projects[index];
+      if (!project) return;
+      activeIndex = index;
+      stage.innerHTML = renderPhonePreviewScreen(project);
+      bindInspectButton();
+
+      simulator.querySelectorAll(".phone-tab-btn").forEach((btn, idx) => {
+        const isActive = idx === index;
+        btn.classList.toggle("bg-white/10", isActive);
+        btn.classList.toggle("text-white", isActive);
+        btn.classList.toggle("font-semibold", isActive);
+        btn.classList.toggle("text-slate-400", !isActive);
+      });
+    }
+
+    bindInspectButton();
+
+    simulator.querySelectorAll(".phone-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-project-index"));
+        if (!Number.isNaN(idx)) {
+          setActiveProject(idx);
+          if (autoTimer) {
+            window.clearInterval(autoTimer);
+            autoTimer = null;
+          }
+        }
+      });
+    });
+
+    if (!prefersReducedMotion && data.projects.length > 1) {
+      autoTimer = window.setInterval(() => {
+        setActiveProject((activeIndex + 1) % data.projects.length);
+      }, 4500);
+
+      simulator.addEventListener("mouseenter", () => {
+        if (autoTimer) {
+          window.clearInterval(autoTimer);
+          autoTimer = null;
+        }
+      });
+    }
+
+    if (!prefersReducedMotion && phoneShell) {
+      simulator.addEventListener("mousemove", (event) => {
+        const rect = simulator.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        phoneShell.classList.add("is-tilting");
+        phoneShell.style.transform = `rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+      });
+
+      simulator.addEventListener("mouseleave", () => {
+        phoneShell.classList.remove("is-tilting");
+        phoneShell.style.transform = "";
+      });
+    }
+  }
+
+  function initScrollProgress() {
+    const progressEl = document.getElementById("scroll-progress");
+    const scrollTopBtn = document.getElementById("scroll-top-btn");
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (progressEl) {
+        const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+        progressEl.style.width = `${pct.toFixed(2)}%`;
+      }
+      if (scrollTopBtn) {
+        scrollTopBtn.classList.toggle("hidden", window.scrollY < 420);
+      }
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+
+    scrollTopBtn?.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  function initScrollSpy() {
+    const sections = document.querySelectorAll("section[id], footer[id]");
+    const navLinks = document.querySelectorAll(".nav-link");
+    if (!sections.length || !navLinks.length || typeof IntersectionObserver !== "function") {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.getAttribute("id");
+          navLinks.forEach((link) => {
+            link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
+          });
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+  }
+
+  function initScrollReveal() {
+    const elements = document.querySelectorAll(".reveal");
+    if (!elements.length) return;
+
+    if (prefersReducedMotion || typeof IntersectionObserver !== "function") {
+      elements.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+  }
+
+  function initSpotlightCards() {
+    if (prefersReducedMotion) return;
+    document.querySelectorAll(".spotlight-card").forEach((card) => {
+      card.addEventListener("mousemove", (event) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mouse-x", `${event.clientX - rect.left}px`);
+        card.style.setProperty("--mouse-y", `${event.clientY - rect.top}px`);
+      });
+    });
+  }
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -588,11 +976,17 @@
     }
   });
 
-  // Render All Sections
+  // Render Sections & Initialize Motion Modules
   renderHero();
   renderExperiences();
   renderProjects();
   renderSkills();
   renderEducation();
   renderFooter();
+
+  initDeviceSimulator();
+  initScrollProgress();
+  initScrollSpy();
+  initScrollReveal();
+  initSpotlightCards();
 })();
