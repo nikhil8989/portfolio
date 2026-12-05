@@ -1,0 +1,58 @@
+/* Custom styles complementing Tailwind CSS */
+
+.hero-glow {
+  background-image: radial-gradient(
+    circle at 80% 15%,
+    rgba(56, 189, 248, 0.12),
+    transparent 52%
+  );
+}
+
+html:not(.dark) .hero-glow {
+  background-image: radial-gradient(
+    circle at 80% 15%,
+    rgba(2, 132, 199, 0.08),
+    transparent 52%
+  );
+}
+
+.project-card {
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-2px);
+}
+
+.nav-link.active {
+  color: #38bdf8;
+}
+
+html:not(.dark) .nav-link.active {
+  color: #0284c7;
+}
+
+/* Offset anchor scrolling below sticky 64px header */
+section[id],
+footer[id] {
+  scroll-margin-top: 68px;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}

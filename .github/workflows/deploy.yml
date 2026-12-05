@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build_and_deploy:
+  deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -25,35 +25,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.0'
-          channel: 'stable'
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Analyze code
-        run: flutter analyze
-
-      - name: Run tests
-        run: flutter test
-
-      - name: Compute GitHub Pages base href
-        id: pages_base
-        shell: bash
+      - name: Stage static site artifact
         run: |
-          REPO_NAME="${{ github.event.repository.name }}"
-          if [[ "$REPO_NAME" == *.github.io ]]; then
-            echo "base_href=/" >> "$GITHUB_OUTPUT"
-          else
-            echo "base_href=/$REPO_NAME/" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build Flutter Web release
-        run: flutter build web --release --base-href "${{ steps.pages_base.outputs.base_href }}"
+          mkdir -p dist
+          cp index.html dist/
+          cp -r css js assets dist/
+          touch dist/.nojekyll
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
@@ -61,7 +38,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: dist
 
       - name: Deploy to GitHub Pages
         id: deployment

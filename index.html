@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nikhil Rathore | Senior Flutter Engineer</title>
+  <meta
+    name="description"
+    content="Nikhil Rathore — Senior Flutter Engineer with 6+ years of full-lifecycle experience architecting cross-platform Android & iOS applications, custom Method Channels, multi-tenant frameworks, and 60 FPS mobile UI."
+  />
+  <meta property="og:title" content="Nikhil Rathore | Senior Flutter Engineer" />
+  <meta
+    property="og:description"
+    content="Senior Flutter Engineer portfolio showcasing enterprise architecture, AI apps, fintech security, and tripartite real-time mobile ecosystems."
+  />
+  <meta property="og:type" content="website" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS Framework -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              sky: '#38BDF8',
+              indigo: '#818CF8',
+              emerald: '#34D399',
+              amber: '#F59E0B',
+              darkBg: '#0B1120',
+              darkCard: '#111827',
+              darkBorder: '#1E293B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-brand-darkBg dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/85 dark:bg-brand-darkBg/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#about" class="flex items-center gap-3 group focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-400 text-slate-950 font-mono font-bold text-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          NR
+        </span>
+        <span class="font-display font-bold text-lg tracking-tight text-slate-900 dark:text-slate-100">
+          Nikhil Rathore
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1">
+        <a href="#about" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">About</a>
+        <a href="#experience" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Experience</a>
+        <a href="#projects" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Projects</a>
+        <a href="#skills" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Skills</a>
+        <a href="#education" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Education</a>
+        <a href="#contact" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Contact</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle dark or light theme"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        >
+          <span id="theme-icon"></span>
+        </button>
+
+        <a
+          id="nav-resume-btn"
+          href="assets/resume/Nikhil_Rathore_Flutter.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-colors shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-12m0 12l-4-4m4 4l4-4M4 20h16" />
+          </svg>
+          Resume
+        </a>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Open navigation menu"
+          class="md:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+    <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+    <aside class="relative ml-auto w-72 max-w-[85vw] h-full bg-white dark:bg-brand-darkCard border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <p class="font-display font-bold text-lg">Nikhil Rathore</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Senior Flutter Engineer</p>
+        </div>
+        <button id="mobile-drawer-close" type="button" aria-label="Close navigation menu" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <nav class="mt-6 flex flex-col gap-2">
+        <a href="#about" class="mobile-nav-link px-3 py-2.5 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">About</a>
+        <a href="#experience" class="mobile-nav-link px-3 py-2.5 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Experience</a>
+        <a href="#projects" class="mobile-nav-link px-3 py-2.5 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Projects</a>
+        <a href="#skills" class="mobile-nav-link px-3 py-2.5 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Skills</a>
+        <a href="#education" class="mobile-nav-link px-3 py-2.5 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Education</a>
+        <a href="#contact" class="mobile-nav-link px-3 py-2.5 rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Contact</a>
+      </nav>
+      <div class="mt-auto pt-6 border-t border-slate-200 dark:border-slate-800">
+        <a
+          href="assets/resume/Nikhil_Rathore_Flutter.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-colors"
+        >
+          Download Resume PDF
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Hero / Summary -->
+    <section id="about" class="hero-glow border-b border-slate-200 dark:border-slate-800/80">
+      <div id="hero-container" class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20"></div>
+    </section>
+
+    <!-- Work Experience -->
+    <section id="experience" class="border-b border-slate-200 dark:border-slate-800/80">
+      <div id="experience-container" class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20"></div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class="border-b border-slate-200 dark:border-slate-800/80">
+      <div id="projects-container" class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20"></div>
+    </section>
+
+    <!-- Technical Skills -->
+    <section id="skills" class="border-b border-slate-200 dark:border-slate-800/80">
+      <div id="skills-container" class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20"></div>
+    </section>
+
+    <!-- Education -->
+    <section id="education" class="border-b border-slate-200 dark:border-slate-800/80">
+      <div id="education-container" class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20"></div>
+    </section>
+  </main>
+
+  <!-- Contact Footer -->
+  <footer id="contact" class="bg-slate-100/70 dark:bg-brand-darkCard/60">
+    <div id="footer-container" class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-16"></div>
+  </footer>
+
+  <!-- Project Architecture Modal -->
+  <div
+    id="project-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-project-title"
+  >
+    <div id="project-modal-backdrop" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-brand-darkCard border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
+        <div>
+          <p id="modal-project-domain" class="font-mono text-xs font-semibold uppercase tracking-wider text-sky-500"></p>
+          <h3 id="modal-project-title" class="font-display text-2xl font-bold mt-1"></h3>
+          <p id="modal-project-subtitle" class="text-sm text-slate-600 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button
+          id="project-modal-close"
+          type="button"
+          aria-label="Close project details"
+          class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="project-modal-body" class="p-6 overflow-y-auto space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- Scroll to Top Button -->
+  <button
+    id="scroll-top-btn"
+    type="button"
+    aria-label="Scroll to top"
+    class="fixed bottom-6 right-6 z-30 hidden p-3 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg transition-all"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <script src="js/resume-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
