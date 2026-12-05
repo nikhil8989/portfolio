@@ -8,7 +8,32 @@
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const ACCENT_PALETTE = ["#38BDF8", "#818CF8", "#34D399", "#FB7185", "#F59E0B"];
+  const canHover =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(hover: hover)").matches;
+
+  const ACCENT_TOKENS = [
+    "var(--accent-sky)",
+    "var(--accent-indigo)",
+    "var(--accent-emerald)",
+    "var(--accent-rose)",
+    "var(--accent-amber)",
+  ];
+
+  const HEX_TO_VAR = {
+    "#38BDF8": "var(--accent-sky)",
+    "#818CF8": "var(--accent-indigo)",
+    "#34D399": "var(--accent-emerald)",
+    "#F59E0B": "var(--accent-amber)",
+    "#FB7185": "var(--accent-rose)",
+    "#A78BFA": "var(--accent-violet)",
+  };
+
+  function resolveAccent(colorOrVar) {
+    if (!colorOrVar) return "var(--accent-sky)";
+    const upper = String(colorOrVar).toUpperCase();
+    return HEX_TO_VAR[upper] || colorOrVar;
+  }
 
   function escapeHtml(value) {
     return String(value)
@@ -19,19 +44,20 @@
       .replace(/'/g, "&#39;");
   }
 
-  function renderSectionHeader(indexLabel, title, subtitle, accentHex = "#38BDF8") {
+  function renderSectionHeader(indexLabel, title, subtitle, accentColor = "var(--accent-sky)") {
+    const accent = resolveAccent(accentColor);
     return `
       <div class="reveal mb-10">
         <div class="inline-flex items-center gap-3">
           <span
-            class="px-2.5 py-1 rounded-full font-mono text-[11px] font-medium tracking-wide border"
-            style="background-color: ${accentHex}16; color: ${accentHex}; border-color: ${accentHex}40;"
+            class="accent-badge px-2.5 py-1 rounded-full font-mono text-[11px] font-medium tracking-wide border"
+            style="--badge-accent: ${accent};"
           >
             ${escapeHtml(indexLabel)}
           </span>
           <span
             class="w-10 h-px"
-            style="background: linear-gradient(90deg, ${accentHex}88, transparent);"
+            style="background: linear-gradient(90deg, ${accent}, transparent);"
           ></span>
         </div>
         <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-3 text-slate-900 dark:text-slate-50">
@@ -44,11 +70,69 @@
     `;
   }
 
-  function renderBadge(label, colorHex) {
-    if (colorHex) {
-      return `<span class="px-2.5 py-1 rounded-lg font-mono text-[11px] border" style="border-color: ${colorHex}40; background-color: ${colorHex}14; color: ${colorHex};">${escapeHtml(label)}</span>`;
+  function renderBadge(label, accentColor) {
+    if (accentColor) {
+      const accent = resolveAccent(accentColor);
+      return `<span class="accent-badge px-2.5 py-1 rounded-lg font-mono text-[11px] border" style="--badge-accent: ${accent};">${escapeHtml(label)}</span>`;
     }
     return `<span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-slate-100 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.08]">${escapeHtml(label)}</span>`;
+  }
+
+  // Non-blocking Toast Notification
+  const toastEl = document.getElementById("toast-notification");
+  let toastTimer = null;
+
+  function showToast(message) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.remove("hidden");
+    window.requestAnimationFrame(() => {
+      toastEl.classList.add("is-visible");
+    });
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.remove("is-visible");
+      window.setTimeout(() => {
+        toastEl.classList.add("hidden");
+      }, prefersReducedMotion ? 0 : 220);
+    }, 2400);
+  }
+
+  function copyEmailToClipboard() {
+    const email = data.profile.email;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard
+        .writeText(email)
+        .then(() => showToast(`Copied ${email} to clipboard`))
+        .catch(() => showToast(`Email: ${email}`));
+      return;
+    }
+    showToast(`Email: ${email}`);
+  }
+
+  // Keyboard Focus Trap Utility
+  function getFocusableElements(container) {
+    if (!container) return [];
+    return Array.from(
+      container.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => !el.classList.contains("hidden"));
+  }
+
+  function handleTrapTab(container, event) {
+    if (event.key !== "Tab") return;
+    const focusables = getFocusableElements(container);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   function renderPhonePreviewScreen(project) {
@@ -205,14 +289,19 @@
       "oh-demand-food-delivery": "Delivery",
     };
 
-    const metricAccents = ["#38BDF8", "#818CF8", "#34D399", "#F59E0B"];
+    const metricAccents = [
+      "var(--accent-sky)",
+      "var(--accent-indigo)",
+      "var(--accent-emerald)",
+      "var(--accent-amber)",
+    ];
     const initialProject = data.projects[0];
 
     container.innerHTML = `
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        <!-- Left Minimalist Narrative -->
+        <!-- Left Minimalist Narrative (Clean Above-the-Fold Hierarchy) -->
         <div class="lg:col-span-7">
-          <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-600 dark:text-emerald-400 font-mono text-[11px]">
+          <div class="accent-badge inline-flex items-center gap-2.5 px-3 py-1 rounded-full border font-mono text-[11px]" style="--badge-accent: var(--accent-emerald);">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>${escapeHtml(profile.title)} • ${escapeHtml(profile.location)}</span>
           </div>
@@ -221,7 +310,7 @@
             ${escapeHtml(profile.name)}
           </h1>
 
-          <p class="mt-3 max-w-2xl font-display text-lg sm:text-xl font-medium text-sky-600 dark:text-sky-400 leading-snug">
+          <p class="mt-3 max-w-2xl font-display text-lg sm:text-xl font-medium leading-snug" style="color: var(--accent-sky);">
             ${escapeHtml(profile.tagline)}
           </p>
 
@@ -229,14 +318,7 @@
             ${escapeHtml(profile.summary)}
           </p>
 
-          <div class="mt-5 flex flex-wrap gap-1.5">
-            ${profile.coreCompetencies
-              .map((item, idx) =>
-                renderBadge(item, ACCENT_PALETTE[idx % ACCENT_PALETTE.length])
-              )
-              .join("")}
-          </div>
-
+          <!-- Primary CTAs Raised Above Competency Tags -->
           <div class="mt-7 flex flex-wrap gap-3">
             <a
               href="#projects"
@@ -251,25 +333,39 @@
               href="${escapeHtml(profile.resumeUrl)}"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-sky-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-sky-500 bg-white/70 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
             >
               Download Resume
             </a>
             <a
               href="#contact"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-indigo-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-indigo-500 bg-white/70 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
             >
               Contact
             </a>
           </div>
 
+          <!-- Core Architecture Strip -->
+          <div class="mt-7">
+            <p class="font-mono text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2.5">
+              Core Architecture &amp; Specialties
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              ${profile.coreCompetencies
+                .map((item, idx) =>
+                  renderBadge(item, ACCENT_TOKENS[idx % ACCENT_TOKENS.length])
+                )
+                .join("")}
+            </div>
+          </div>
+
           <!-- Color-Coded Metrics Strip -->
-          <div class="mt-9 pt-6 border-t border-slate-200/80 dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4">
             ${profile.metrics
               .map((m, idx) => {
                 const color = metricAccents[idx % metricAccents.length];
                 return `
-              <div class="pl-3 border-l-2" style="border-color: ${color}80;">
+              <div class="pl-3 border-l-2" style="border-color: ${color};">
                 <p class="font-display font-bold text-lg" style="color: ${color};">${escapeHtml(m.value)}</p>
                 <p class="text-[11.5px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">${escapeHtml(m.label)}</p>
               </div>
@@ -295,17 +391,28 @@
                 </div>
 
                 <!-- Live App Preview Stage -->
-                <div id="phone-screen-stage" class="px-4 py-3 min-h-[292px] flex flex-col justify-center">
+                <div
+                  id="phone-screen-stage"
+                  role="tabpanel"
+                  class="px-4 py-3 min-h-[292px] flex flex-col justify-center"
+                >
                   ${renderPhonePreviewScreen(initialProject)}
                 </div>
 
-                <!-- Mini Mobile App Dock / Tab Bar -->
-                <div class="px-2.5 py-2.5 border-t border-white/[0.08] bg-white/[0.02] grid grid-cols-4 gap-1">
+                <!-- Mini Mobile App Dock / Accessible Tablist -->
+                <div
+                  role="tablist"
+                  aria-label="Featured mobile app previews"
+                  class="px-2.5 py-2.5 border-t border-white/[0.08] bg-white/[0.02] grid grid-cols-4 gap-1"
+                >
                   ${data.projects
                     .map(
                       (p, idx) => `
                     <button
                       type="button"
+                      role="tab"
+                      aria-selected="${idx === 0 ? "true" : "false"}"
+                      aria-controls="phone-screen-stage"
                       class="phone-tab-btn px-1.5 py-1.5 rounded-lg font-mono text-[10px] transition-colors ${
                         idx === 0
                           ? "bg-white/15 text-white font-semibold"
@@ -331,7 +438,12 @@
     const container = document.getElementById("experience-container");
     if (!container) return;
 
-    const expAccents = ["#34D399", "#38BDF8", "#818CF8", "#F59E0B"];
+    const expAccents = [
+      "var(--accent-emerald)",
+      "var(--accent-sky)",
+      "var(--accent-indigo)",
+      "var(--accent-amber)",
+    ];
 
     const cards = data.experiences
       .map((exp, index) => {
@@ -356,6 +468,8 @@
               type="button"
               class="exp-toggle-btn mt-4 inline-flex items-center gap-1.5 text-xs font-mono hover:underline"
               style="color: ${accent};"
+              aria-expanded="${initiallyExpanded}"
+              aria-controls="exp-list-${index}"
               data-exp-index="${index}"
               data-expanded="${initiallyExpanded}"
               data-total="${exp.highlights.length}"
@@ -373,11 +487,11 @@
           <div class="reveal relative pl-7 sm:pl-9" style="--reveal-delay: ${index * 60}ms;">
             <span
               class="absolute left-0 top-7 w-3 h-3 rounded-full border-2"
-              style="background-color: ${exp.isCurrent ? accent : "transparent"}; border-color: ${accent}; box-shadow: 0 0 12px ${accent}66;"
+              style="background-color: ${exp.isCurrent ? accent : "transparent"}; border-color: ${accent};"
             ></span>
             <article
-              class="spotlight-card p-6 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08]"
-              style="--spotlight-color: ${accent}20;"
+              class="spotlight-card p-6 rounded-2xl bg-white/95 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08]"
+              style="--spotlight-color: color-mix(in srgb, ${accent} 14%, transparent);"
             >
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -387,7 +501,7 @@
                     </h3>
                     ${
                       exp.isCurrent
-                        ? '<span class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Current</span>'
+                        ? '<span class="accent-badge px-2 py-0.5 rounded-full font-mono text-[10px] border" style="--badge-accent: var(--accent-emerald);">Current</span>'
                         : ""
                     }
                   </div>
@@ -396,8 +510,8 @@
                   </p>
                 </div>
                 <span
-                  class="px-2.5 py-1 rounded-lg font-mono text-[11px] border"
-                  style="background-color: ${accent}12; border-color: ${accent}35; color: ${accent};"
+                  class="accent-badge px-2.5 py-1 rounded-lg font-mono text-[11px] border"
+                  style="--badge-accent: ${accent};"
                 >
                   ${escapeHtml(exp.period)}
                 </span>
@@ -423,7 +537,7 @@
         "01 // EXPERIENCE",
         "Work Experience",
         "Over 6 years progressing from Junior Software Engineer to Senior Flutter Engineer across enterprise CRM, fintech, AI wellness, and on-demand delivery systems.",
-        "#38BDF8"
+        "var(--accent-sky)"
       )}
       <div class="relative space-y-5 before:content-[''] before:absolute before:left-[5px] before:top-8 before:bottom-8 before:w-px before:bg-gradient-to-b before:from-emerald-400/60 before:via-sky-400/50 before:to-amber-400/40">
         ${cards}
@@ -443,6 +557,7 @@
         });
         const nextState = !isExpanded;
         btn.setAttribute("data-expanded", String(nextState));
+        btn.setAttribute("aria-expanded", String(nextState));
         btn.textContent = nextState
           ? "− Show fewer responsibilities"
           : `+ Show all ${total} responsibilities`;
@@ -450,24 +565,44 @@
     });
   }
 
+  function matchProjectFilter(project, filterKey) {
+    if (filterKey === "all") return true;
+    const domain = project.domain.toLowerCase();
+    if (filterKey === "enterprise") return domain.includes("enterprise") || domain.includes("crm");
+    if (filterKey === "ai") return domain.includes("ai") || domain.includes("health");
+    if (filterKey === "fintech") return domain.includes("fintech") || domain.includes("crypto");
+    if (filterKey === "delivery") return domain.includes("delivery");
+    return true;
+  }
+
   function renderProjects() {
     const container = document.getElementById("projects-container");
     if (!container) return;
 
+    const filterOptions = [
+      { key: "all", label: "All Case Studies" },
+      { key: "enterprise", label: "Enterprise CRM" },
+      { key: "ai", label: "AI & Health" },
+      { key: "fintech", label: "Fintech" },
+      { key: "delivery", label: "On-Demand Delivery" },
+    ];
+
     const cards = data.projects
       .map((project, index) => {
+        const accent = resolveAccent(project.accent);
         const extraTechCount = project.techStack.length - 4;
         return `
         <article
-          class="reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between"
-          style="--reveal-delay: ${index * 70}ms; --spotlight-color: ${project.accent}24; border-top: 2px solid ${project.accent}88;"
+          class="project-card-item reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/95 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between"
+          data-project-id="${escapeHtml(project.id)}"
+          style="--reveal-delay: ${index * 70}ms; --spotlight-color: color-mix(in srgb, ${accent} 16%, transparent); border-top: 2px solid ${accent};"
         >
           <div>
             <div class="flex items-center justify-between gap-2">
-              <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color: ${project.accent}">
+              <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color: ${accent}">
                 ${escapeHtml(project.domain)}
               </p>
-              <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${project.accent}; box-shadow: 0 0 10px ${project.accent}80;"></span>
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${accent};"></span>
             </div>
             <h3 class="font-display text-2xl font-bold mt-2 text-slate-900 dark:text-slate-50">
               ${escapeHtml(project.title)}
@@ -485,7 +620,7 @@
                 .map(
                   (h) => `
                 <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <span class="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${project.accent}"></span>
+                  <span class="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${accent}"></span>
                   <span>${escapeHtml(h)}</span>
                 </li>
               `
@@ -494,7 +629,7 @@
             </ul>
 
             <div class="mt-4 flex flex-wrap gap-1.5">
-              ${project.techStack.slice(0, 4).map((tech) => renderBadge(tech, project.accent)).join("")}
+              ${project.techStack.slice(0, 4).map((tech) => renderBadge(tech, accent)).join("")}
               ${
                 extraTechCount > 0
                   ? `<span class="px-2 py-1 rounded-lg font-mono text-[11px] text-slate-500 dark:text-slate-400">+${extraTechCount}</span>`
@@ -506,8 +641,8 @@
           <div class="mt-6 pt-4 border-t border-slate-100 dark:border-white/[0.06]">
             <button
               type="button"
-              class="open-project-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
-              style="background-color: ${project.accent}1D; color: ${project.accent}; border: 1px solid ${project.accent}35;"
+              class="open-project-btn accent-badge inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-opacity hover:opacity-90"
+              style="--badge-accent: ${accent};"
               data-project-id="${escapeHtml(project.id)}"
             >
               <span>View Architecture &amp; Contributions</span>
@@ -526,16 +661,51 @@
         "02 // FEATURED PROJECTS",
         "Production Systems & Case Studies",
         "End-to-end mobile ecosystems engineered with custom Method Channels, multi-tenant architectures, AI workflows, and enterprise-grade security.",
-        "#818CF8"
+        "var(--accent-indigo)"
       )}
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">${cards}</div>
+      <div class="reveal mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter projects by domain">
+        ${filterOptions
+          .map(
+            (opt, idx) => `
+          <button
+            type="button"
+            class="filter-chip ${idx === 0 ? "is-active" : ""} px-3.5 py-1.5 rounded-xl font-mono text-xs border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:border-sky-500/40"
+            data-filter="${escapeHtml(opt.key)}"
+            aria-pressed="${idx === 0 ? "true" : "false"}"
+          >
+            ${escapeHtml(opt.label)}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">${cards}</div>
     `;
 
     container.querySelectorAll(".open-project-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-project-id");
         const project = data.projects.find((p) => p.id === id);
-        if (project) openProjectModal(project);
+        if (project) openProjectModal(project, btn);
+      });
+    });
+
+    container.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const key = chip.getAttribute("data-filter") || "all";
+        container.querySelectorAll(".filter-chip").forEach((btn) => {
+          const active = btn === chip;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+
+        container.querySelectorAll(".project-card-item").forEach((card) => {
+          const id = card.getAttribute("data-project-id");
+          const project = data.projects.find((p) => p.id === id);
+          const visible = project ? matchProjectFilter(project, key) : true;
+          card.classList.toggle("hidden", !visible);
+          if (visible) card.classList.add("is-visible");
+        });
       });
     });
   }
@@ -546,11 +716,11 @@
 
     const cards = data.skillCategories
       .map((cat, index) => {
-        const accent = ACCENT_PALETTE[index % ACCENT_PALETTE.length];
+        const accent = ACCENT_TOKENS[index % ACCENT_TOKENS.length];
         return `
         <article
-          class="reveal spotlight-card p-6 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08]"
-          style="--reveal-delay: ${index * 60}ms; --spotlight-color: ${accent}20; border-top: 2px solid ${accent}7A;"
+          class="reveal spotlight-card p-6 rounded-2xl bg-white/95 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08]"
+          style="--reveal-delay: ${index * 60}ms; --spotlight-color: color-mix(in srgb, ${accent} 14%, transparent); border-top: 2px solid ${accent};"
         >
           <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${accent};"></span>
@@ -571,7 +741,7 @@
         "03 // TECHNICAL SKILLS",
         "Engineering Stack & Capabilities",
         "Languages, state management frameworks, databases, mobile security protocols, and automated delivery pipelines.",
-        "#34D399"
+        "var(--accent-emerald)"
       )}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">${cards}</div>
     `;
@@ -581,7 +751,7 @@
     const container = document.getElementById("education-container");
     if (!container) return;
     const { education } = data;
-    const accent = "#F59E0B";
+    const accent = "var(--accent-amber)";
 
     container.innerHTML = `
       ${renderSectionHeader(
@@ -591,11 +761,11 @@
         accent
       )}
       <div
-        class="reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-5"
-        style="--spotlight-color: ${accent}20; border-left: 3px solid ${accent};"
+        class="reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/95 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-5"
+        style="--spotlight-color: color-mix(in srgb, ${accent} 14%, transparent); border-left: 3px solid ${accent};"
       >
         <div class="flex items-start gap-4">
-          <div class="p-3 rounded-xl shrink-0" style="background-color: ${accent}1A; color: ${accent};">
+          <div class="accent-badge p-3 rounded-xl shrink-0 border" style="--badge-accent: ${accent};">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0v6m-6-3v3c0 1.66 2.69 3 6 3s6-1.34 6-3v-3" />
             </svg>
@@ -610,10 +780,10 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <span class="px-3 py-1.5 rounded-lg font-mono text-xs border" style="background-color: ${accent}14; border-color: ${accent}38; color: ${accent};">
+          <span class="accent-badge px-3 py-1.5 rounded-lg font-mono text-xs border" style="--badge-accent: ${accent};">
             ${escapeHtml(education.period)}
           </span>
-          <span class="px-3 py-1.5 rounded-lg font-mono text-xs border" style="background-color: ${accent}14; border-color: ${accent}38; color: ${accent};">
+          <span class="accent-badge px-3 py-1.5 rounded-lg font-mono text-xs border" style="--badge-accent: ${accent};">
             GPA: ${escapeHtml(education.gpa)}
           </span>
         </div>
@@ -631,7 +801,7 @@
         "05 // CONTACT",
         "Let's Build Something High-Performance",
         "Open to Senior Flutter / Mobile Architect roles, cross-platform consulting, and technical leadership opportunities.",
-        "#A78BFA"
+        "var(--accent-violet)"
       )}
       <div class="reveal flex flex-wrap gap-3">
         <a
@@ -643,11 +813,21 @@
           </svg>
           ${escapeHtml(profile.email)}
         </a>
+        <button
+          id="copy-email-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-emerald-500 bg-white/70 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Copy Email
+        </button>
         <a
           href="${escapeHtml(profile.resumeUrl)}"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-sky-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-sky-500 bg-white/70 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
         >
           Download Resume PDF
         </a>
@@ -658,7 +838,7 @@
             href="${escapeHtml(profile.githubUrl)}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-indigo-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-indigo-500 bg-white/70 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
           >
             GitHub
           </a>
@@ -672,7 +852,7 @@
             href="${escapeHtml(profile.linkedinUrl)}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-emerald-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-emerald-500 bg-white/70 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
           >
             LinkedIn
           </a>
@@ -686,9 +866,12 @@
         <p>${escapeHtml(profile.location)}</p>
       </div>
     `;
+
+    const copyBtn = document.getElementById("copy-email-btn");
+    copyBtn?.addEventListener("click", copyEmailToClipboard);
   }
 
-  // Project Modal Controls (with smooth spring transitions)
+  // Project Modal Controls (with focus trapping & restoration)
   const modal = document.getElementById("project-modal");
   const modalDomain = document.getElementById("modal-project-domain");
   const modalTitle = document.getElementById("modal-project-title");
@@ -697,12 +880,16 @@
   const modalCloseBtn = document.getElementById("project-modal-close");
   const modalBackdrop = document.getElementById("project-modal-backdrop");
   let isModalOpen = false;
+  let lastModalTrigger = null;
 
-  function openProjectModal(project) {
+  function openProjectModal(project, triggerEl) {
     if (!modal || !modalBody) return;
+    lastModalTrigger = triggerEl || document.activeElement;
     isModalOpen = true;
+    const accent = resolveAccent(project.accent);
+
     modalDomain.textContent = project.domain;
-    modalDomain.style.color = project.accent;
+    modalDomain.style.color = accent;
     modalTitle.textContent = project.title;
     modalSubtitle.textContent = project.subtitle;
 
@@ -715,7 +902,7 @@
             .map(
               (item) => `
             <li class="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              <span class="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${project.accent}"></span>
+              <span class="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${accent}"></span>
               <span>${escapeHtml(item)}</span>
             </li>
           `
@@ -730,7 +917,7 @@
             .map(
               (item) => `
             <li class="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              <span class="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${project.accent}"></span>
+              <span class="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${accent}"></span>
               <span>${escapeHtml(item)}</span>
             </li>
           `
@@ -741,16 +928,20 @@
       <div>
         <h4 class="font-display text-lg font-bold text-slate-900 dark:text-slate-50 mb-3">Tech Stack</h4>
         <div class="flex flex-wrap gap-2">
-          ${project.techStack.map((tech) => renderBadge(tech, project.accent)).join("")}
+          ${project.techStack.map((tech) => renderBadge(tech, accent)).join("")}
         </div>
       </div>
     `;
 
     modal.classList.remove("hidden");
     modal.classList.add("flex");
+    modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     window.requestAnimationFrame(() => {
-      if (isModalOpen) modal.classList.add("is-open");
+      if (isModalOpen) {
+        modal.classList.add("is-open");
+        modalCloseBtn?.focus?.();
+      }
     });
   }
 
@@ -758,12 +949,15 @@
     if (!modal || !isModalOpen) return;
     isModalOpen = false;
     modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
     const delay = prefersReducedMotion ? 0 : 230;
     window.setTimeout(() => {
       if (!isModalOpen) {
         modal.classList.add("hidden");
         modal.classList.remove("flex");
+        lastModalTrigger?.focus?.();
+        lastModalTrigger = null;
       }
     }, delay);
   }
@@ -771,21 +965,26 @@
   modalCloseBtn?.addEventListener("click", closeProjectModal);
   modalBackdrop?.addEventListener("click", closeProjectModal);
 
-  // Mobile Drawer Controls
+  // Mobile Drawer Controls (with focus trapping & restoration)
   const drawer = document.getElementById("mobile-drawer");
   const menuBtn = document.getElementById("mobile-menu-btn");
   const drawerCloseBtn = document.getElementById("mobile-drawer-close");
   const drawerBackdrop = document.getElementById("mobile-drawer-backdrop");
   let isDrawerOpen = false;
+  let lastDrawerTrigger = null;
 
   function openDrawer() {
     if (!drawer) return;
+    lastDrawerTrigger = document.activeElement || menuBtn;
     isDrawerOpen = true;
     drawer.classList.remove("hidden");
     drawer.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     window.requestAnimationFrame(() => {
-      if (isDrawerOpen) drawer.classList.add("is-open");
+      if (isDrawerOpen) {
+        drawer.classList.add("is-open");
+        drawerCloseBtn?.focus?.();
+      }
     });
   }
 
@@ -799,6 +998,8 @@
     window.setTimeout(() => {
       if (!isDrawerOpen) {
         drawer.classList.add("hidden");
+        lastDrawerTrigger?.focus?.();
+        lastDrawerTrigger = null;
       }
     }, delay);
   }
@@ -822,16 +1023,194 @@
       : '<svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>';
   }
 
+  function toggleTheme() {
+    const isDark = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("portfolio-theme", isDark ? "dark" : "light");
+    syncThemeIcon();
+    return isDark;
+  }
+
   const savedTheme = localStorage.getItem("portfolio-theme");
   if (savedTheme === "light") {
     document.documentElement.classList.remove("dark");
   }
   syncThemeIcon();
 
-  themeToggleBtn?.addEventListener("click", () => {
-    const isDark = document.documentElement.classList.toggle("dark");
-    localStorage.setItem("portfolio-theme", isDark ? "dark" : "light");
-    syncThemeIcon();
+  themeToggleBtn?.addEventListener("click", toggleTheme);
+
+  // Command Palette (Cmd/Ctrl + K)
+  const cmdPalette = document.getElementById("command-palette");
+  const cmdBtn = document.getElementById("cmd-palette-btn");
+  const cmdBackdrop = document.getElementById("cmd-palette-backdrop");
+  const cmdCloseBtn = document.getElementById("cmd-palette-close");
+  const cmdInput = document.getElementById("cmd-palette-input");
+  const cmdList = document.getElementById("cmd-palette-list");
+  let isCmdOpen = false;
+  let lastCmdTrigger = null;
+  let cmdActiveIdx = 0;
+  let filteredCommands = [];
+
+  function buildCommandItems() {
+    const sectionItems = [
+      { label: "Go to About", category: "Section", action: () => { window.location.hash = "#about"; } },
+      { label: "Go to Work Experience", category: "Section", action: () => { window.location.hash = "#experience"; } },
+      { label: "Go to Projects", category: "Section", action: () => { window.location.hash = "#projects"; } },
+      { label: "Go to Technical Skills", category: "Section", action: () => { window.location.hash = "#skills"; } },
+      { label: "Go to Education", category: "Section", action: () => { window.location.hash = "#education"; } },
+      { label: "Go to Contact", category: "Section", action: () => { window.location.hash = "#contact"; } },
+    ];
+
+    const projectItems = data.projects.map((p) => ({
+      label: `Inspect ${p.title}`,
+      category: p.domain,
+      action: () => openProjectModal(p, lastCmdTrigger),
+    }));
+
+    const actionItems = [
+      {
+        label: "Toggle Dark / Light Theme",
+        category: "Action",
+        action: () => {
+          const dark = toggleTheme();
+          showToast(dark ? "Switched to Dark Mode" : "Switched to Light Mode");
+        },
+      },
+      {
+        label: `Copy Email (${data.profile.email})`,
+        category: "Action",
+        action: copyEmailToClipboard,
+      },
+      {
+        label: "Open Resume PDF",
+        category: "Action",
+        action: () => window.open?.(data.profile.resumeUrl, "_blank", "noopener"),
+      },
+    ];
+
+    return [...sectionItems, ...projectItems, ...actionItems];
+  }
+
+  function renderCommandList(query = "") {
+    if (!cmdList) return;
+    const allItems = buildCommandItems();
+    const q = query.trim().toLowerCase();
+    filteredCommands = q
+      ? allItems.filter(
+          (item) =>
+            item.label.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q)
+        )
+      : allItems;
+
+    if (cmdActiveIdx >= filteredCommands.length) {
+      cmdActiveIdx = 0;
+    }
+
+    if (!filteredCommands.length) {
+      cmdList.innerHTML =
+        '<li class="px-3 py-6 text-center text-xs font-mono text-slate-400">No matching commands</li>';
+      return;
+    }
+
+    cmdList.innerHTML = filteredCommands
+      .map((item, idx) => {
+        const selected = idx === cmdActiveIdx;
+        return `
+        <li>
+          <button
+            type="button"
+            role="option"
+            aria-selected="${selected}"
+            data-cmd-index="${idx}"
+            class="cmd-item-btn w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-left text-sm transition-colors ${
+              selected
+                ? "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+                : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.05]"
+            }"
+          >
+            <span class="font-medium">${escapeHtml(item.label)}</span>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">${escapeHtml(item.category)}</span>
+          </button>
+        </li>
+      `;
+      })
+      .join("");
+
+    cmdList.querySelectorAll(".cmd-item-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-cmd-index"));
+        const chosen = filteredCommands[idx];
+        if (chosen) {
+          closeCommandPalette(false);
+          chosen.action();
+        }
+      });
+    });
+  }
+
+  function openCommandPalette() {
+    if (!cmdPalette) return;
+    lastCmdTrigger = document.activeElement || cmdBtn;
+    isCmdOpen = true;
+    cmdActiveIdx = 0;
+    if (cmdInput) cmdInput.value = "";
+    renderCommandList("");
+    cmdPalette.classList.remove("hidden");
+    cmdPalette.classList.add("flex");
+    cmdPalette.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    window.requestAnimationFrame(() => {
+      if (isCmdOpen) {
+        cmdPalette.classList.add("is-open");
+        cmdInput?.focus?.();
+      }
+    });
+  }
+
+  function closeCommandPalette(restoreFocus = true) {
+    if (!cmdPalette || !isCmdOpen) return;
+    isCmdOpen = false;
+    cmdPalette.classList.remove("is-open");
+    cmdPalette.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    const delay = prefersReducedMotion ? 0 : 220;
+    window.setTimeout(() => {
+      if (!isCmdOpen) {
+        cmdPalette.classList.add("hidden");
+        cmdPalette.classList.remove("flex");
+        if (restoreFocus) {
+          lastCmdTrigger?.focus?.();
+        }
+        lastCmdTrigger = null;
+      }
+    }, delay);
+  }
+
+  cmdBtn?.addEventListener("click", openCommandPalette);
+  cmdCloseBtn?.addEventListener("click", () => closeCommandPalette(true));
+  cmdBackdrop?.addEventListener("click", () => closeCommandPalette(true));
+  cmdInput?.addEventListener("input", (event) => {
+    cmdActiveIdx = 0;
+    renderCommandList(event.target.value);
+  });
+  cmdInput?.addEventListener("keydown", (event) => {
+    if (!filteredCommands.length) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      cmdActiveIdx = (cmdActiveIdx + 1) % filteredCommands.length;
+      renderCommandList(cmdInput.value);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      cmdActiveIdx = (cmdActiveIdx - 1 + filteredCommands.length) % filteredCommands.length;
+      renderCommandList(cmdInput.value);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const chosen = filteredCommands[cmdActiveIdx];
+      if (chosen) {
+        closeCommandPalette(false);
+        chosen.action();
+      }
+    }
   });
 
   // Isolated Behavioral Modules
@@ -844,13 +1223,14 @@
 
     let activeIndex = 0;
     let autoTimer = null;
+    let tiltRaf = null;
 
     function bindInspectButton() {
       const inspectBtn = document.getElementById("phone-inspect-btn");
       inspectBtn?.addEventListener("click", () => {
         const id = inspectBtn.getAttribute("data-project-id");
         const project = data.projects.find((p) => p.id === id);
-        if (project) openProjectModal(project);
+        if (project) openProjectModal(project, inspectBtn);
       });
     }
 
@@ -866,6 +1246,7 @@
 
       simulator.querySelectorAll(".phone-tab-btn").forEach((btn, idx) => {
         const isActive = idx === index;
+        btn.setAttribute("aria-selected", String(isActive));
         btn.classList.toggle("bg-white/15", isActive);
         btn.classList.toggle("text-white", isActive);
         btn.classList.toggle("font-semibold", isActive);
@@ -901,14 +1282,18 @@
       });
     }
 
-    if (!prefersReducedMotion && phoneShell) {
+    if (!prefersReducedMotion && canHover && phoneShell) {
       simulator.addEventListener("mousemove", (event) => {
-        const rect = simulator.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        phoneShell.classList.add("is-tilting");
-        phoneShell.style.transform = `rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+        if (tiltRaf) return;
+        tiltRaf = window.requestAnimationFrame(() => {
+          tiltRaf = null;
+          const rect = simulator.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          phoneShell.classList.add("is-tilting");
+          phoneShell.style.transform = `rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+        });
       });
 
       simulator.addEventListener("mouseleave", () => {
@@ -1000,7 +1385,7 @@
   }
 
   function initSpotlightCards() {
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !canHover) return;
     document.querySelectorAll(".spotlight-card").forEach((card) => {
       card.addEventListener("mousemove", (event) => {
         const rect = card.getBoundingClientRect();
@@ -1010,11 +1395,28 @@
     });
   }
 
+  // Global Keyboard Shortcuts & Focus Trapping
   document.addEventListener("keydown", (event) => {
+    if (event.key && event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      if (isCmdOpen) {
+        closeCommandPalette(true);
+      } else {
+        openCommandPalette();
+      }
+      return;
+    }
+
     if (event.key === "Escape") {
+      closeCommandPalette(true);
       closeProjectModal();
       closeDrawer();
+      return;
     }
+
+    if (isModalOpen) handleTrapTab(modal, event);
+    if (isDrawerOpen) handleTrapTab(drawer, event);
+    if (isCmdOpen) handleTrapTab(cmdPalette, event);
   });
 
   // Render Sections & Initialize Motion Modules
