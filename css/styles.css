@@ -1,4 +1,4 @@
-/* Minimalist Mobile-Developer Portfolio Styles & Motion Choreography */
+/* Minimalist Mobile-Developer Portfolio Styles & Aurora Color Choreography */
 
 :root {
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -15,31 +15,45 @@ html:not(.dark) .bg-grid-pattern {
   background-size: 26px 26px;
 }
 
+/* Multi-Tone Ambient Aurora Hero Glow */
 .hero-glow {
-  background-image: radial-gradient(
-    circle at 78% 22%,
-    rgba(56, 189, 248, 0.11),
-    transparent 50%
-  );
+  background-image:
+    radial-gradient(circle at 82% 22%, rgba(56, 189, 248, 0.16), transparent 44%),
+    radial-gradient(circle at 64% 68%, rgba(129, 140, 248, 0.14), transparent 46%),
+    radial-gradient(circle at 18% 18%, rgba(52, 211, 153, 0.09), transparent 42%);
 }
 
 html:not(.dark) .hero-glow {
-  background-image: radial-gradient(
-    circle at 78% 22%,
-    rgba(2, 132, 199, 0.07),
-    transparent 50%
-  );
+  background-image:
+    radial-gradient(circle at 82% 22%, rgba(2, 132, 199, 0.11), transparent 45%),
+    radial-gradient(circle at 64% 68%, rgba(99, 102, 241, 0.09), transparent 48%),
+    radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.07), transparent 42%);
+}
+
+/* Hero Display Gradient Ink */
+.hero-name-gradient {
+  background: linear-gradient(135deg, #f8fafc 20%, #38bdf8 62%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html:not(.dark) .hero-name-gradient {
+  background: linear-gradient(135deg, #0f172a 15%, #0284c7 62%, #6366f1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Active Nav Pill */
 .nav-link.active {
   color: #38bdf8;
-  background-color: rgba(56, 189, 248, 0.1);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.12));
 }
 
 html:not(.dark) .nav-link.active {
   color: #0284c7;
-  background-color: rgba(2, 132, 199, 0.08);
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.11), rgba(99, 102, 241, 0.09));
 }
 
 /* Scroll Margin for Floating Pill Header */
@@ -62,7 +76,7 @@ footer[id] {
   transform: translateY(0);
 }
 
-/* Cursor-Tracking Spotlight Card */
+/* Cursor-Tracking Spotlight Card with Custom Color Support */
 .spotlight-card {
   position: relative;
   overflow: hidden;
@@ -77,16 +91,8 @@ footer[id] {
   opacity: 0;
   transition: opacity 0.3s ease;
   background: radial-gradient(
-    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(56, 189, 248, 0.10),
-    transparent 55%
-  );
-}
-
-html:not(.dark) .spotlight-card::before {
-  background: radial-gradient(
-    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(2, 132, 199, 0.07),
+    440px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--spotlight-color, rgba(56, 189, 248, 0.13)),
     transparent 55%
   );
 }
@@ -99,21 +105,37 @@ html:not(.dark) .spotlight-card::before {
   transform: translateY(-2px);
 }
 
-/* Mobile Device Simulator Shell */
+/* Mobile Device Simulator Shell & Dynamic Ambient Halo */
 .phone-tilt-stage {
   perspective: 1100px;
+  position: relative;
+}
+
+.phone-ambient-glow {
+  position: absolute;
+  inset: -18px;
+  border-radius: 56px;
+  background: radial-gradient(circle at 50% 45%, var(--phone-accent, #38bdf8), transparent 68%);
+  opacity: 0.22;
+  filter: blur(28px);
+  pointer-events: none;
+  transition: background 0.45s ease, opacity 0.35s ease;
+}
+
+html:not(.dark) .phone-ambient-glow {
+  opacity: 0.16;
 }
 
 .phone-shell {
   position: relative;
   border-radius: 40px;
   padding: 10px;
-  background: linear-gradient(145deg, #1f2937 0%, #090d14 55%, #111827 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, #253044 0%, #090d16 55%, #161f33 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
-    0 30px 65px -20px rgba(0, 0, 0, 0.78),
-    0 0 0 1px rgba(56, 189, 248, 0.12),
-    inset 0 1px 1px rgba(255, 255, 255, 0.18);
+    0 30px 65px -20px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(56, 189, 248, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
   transform-style: preserve-3d;
   transition: transform 0.22s var(--ease-spring), box-shadow 0.25s ease;
   animation: subtleFloat 6s ease-in-out infinite;
@@ -122,8 +144,8 @@ html:not(.dark) .spotlight-card::before {
 html:not(.dark) .phone-shell {
   background: linear-gradient(145deg, #334155 0%, #0f172a 65%, #1e293b 100%);
   box-shadow:
-    0 28px 60px -20px rgba(15, 23, 42, 0.35),
-    0 0 0 1px rgba(15, 23, 42, 0.15);
+    0 28px 60px -20px rgba(15, 23, 42, 0.38),
+    0 0 0 1px rgba(15, 23, 42, 0.16);
 }
 
 .phone-shell.is-tilting {
@@ -133,8 +155,8 @@ html:not(.dark) .phone-shell {
 .phone-screen {
   border-radius: 31px;
   overflow: hidden;
-  background: #070a10;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), #070a10 55%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .phone-dynamic-island {

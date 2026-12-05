@@ -8,6 +8,8 @@
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const ACCENT_PALETTE = ["#38BDF8", "#818CF8", "#34D399", "#FB7185", "#F59E0B"];
+
   function escapeHtml(value) {
     return String(value)
       .replace(/&/g, "&amp;")
@@ -17,14 +19,20 @@
       .replace(/'/g, "&#39;");
   }
 
-  function renderSectionHeader(indexLabel, title, subtitle) {
+  function renderSectionHeader(indexLabel, title, subtitle, accentHex = "#38BDF8") {
     return `
       <div class="reveal mb-10">
         <div class="inline-flex items-center gap-3">
-          <span class="px-2.5 py-1 rounded-full font-mono text-[11px] font-medium tracking-wide bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+          <span
+            class="px-2.5 py-1 rounded-full font-mono text-[11px] font-medium tracking-wide border"
+            style="background-color: ${accentHex}16; color: ${accentHex}; border-color: ${accentHex}40;"
+          >
             ${escapeHtml(indexLabel)}
           </span>
-          <span class="w-8 h-px bg-slate-300 dark:bg-white/15"></span>
+          <span
+            class="w-10 h-px"
+            style="background: linear-gradient(90deg, ${accentHex}88, transparent);"
+          ></span>
         </div>
         <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-3 text-slate-900 dark:text-slate-50">
           ${escapeHtml(title)}
@@ -38,7 +46,7 @@
 
   function renderBadge(label, colorHex) {
     if (colorHex) {
-      return `<span class="px-2.5 py-1 rounded-lg font-mono text-[11px] border" style="border-color: ${colorHex}3D; background-color: ${colorHex}12; color: ${colorHex};">${escapeHtml(label)}</span>`;
+      return `<span class="px-2.5 py-1 rounded-lg font-mono text-[11px] border" style="border-color: ${colorHex}40; background-color: ${colorHex}14; color: ${colorHex};">${escapeHtml(label)}</span>`;
     }
     return `<span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-slate-100 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.08]">${escapeHtml(label)}</span>`;
   }
@@ -46,13 +54,13 @@
   function renderPhonePreviewScreen(project) {
     const mockups = {
       "pharma-crm": `
-        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+        <div class="p-3.5 rounded-2xl bg-sky-500/[0.07] border border-sky-400/25">
           <div class="flex items-center justify-between text-[10px] font-mono text-sky-400">
             <span>GEO-FENCE ACTIVE</span>
             <span>HIVE OFFLINE SYNC</span>
           </div>
           <div class="mt-3 flex items-center justify-center py-3 relative">
-            <span class="w-16 h-16 rounded-full border border-sky-400/40 absolute animate-radar"></span>
+            <span class="w-16 h-16 rounded-full border border-sky-400/45 absolute animate-radar"></span>
             <span class="w-16 h-16 rounded-full border border-sky-400/30 absolute animate-radar-delayed"></span>
             <div class="w-10 h-10 rounded-full bg-sky-400/20 border border-sky-400 flex items-center justify-center text-sky-300">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -62,19 +70,19 @@
             </div>
           </div>
           <div class="mt-2 grid grid-cols-2 gap-2 text-[10px]">
-            <div class="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+            <div class="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
               <p class="text-slate-400">Auth</p>
-              <p class="font-mono text-slate-100 mt-0.5">Azure AD OIDC</p>
+              <p class="font-mono text-sky-200 mt-0.5">Azure AD OIDC</p>
             </div>
-            <div class="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+            <div class="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
               <p class="text-slate-400">Security</p>
-              <p class="font-mono text-slate-100 mt-0.5">Root + Screen Lock</p>
+              <p class="font-mono text-sky-200 mt-0.5">Root + Screen Lock</p>
             </div>
           </div>
         </div>
       `,
       vitbite: `
-        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+        <div class="p-3.5 rounded-2xl bg-emerald-500/[0.07] border border-emerald-400/25">
           <div class="flex items-center justify-between text-[10px] font-mono text-emerald-400">
             <span>AI MACRO ENGINE</span>
             <span>REVENUECAT PRO</span>
@@ -85,19 +93,19 @@
               <circle cx="32" cy="32" r="26" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round" stroke-dasharray="163" stroke-dashoffset="36" class="animate-sparkline" />
             </svg>
             <div class="space-y-1 text-[10px] flex-1">
-              <div class="flex justify-between"><span class="text-slate-400">Protein</span><span class="font-mono text-slate-100">128g</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">Carbs</span><span class="font-mono text-slate-100">184g</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">Fats</span><span class="font-mono text-slate-100">52g</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Protein</span><span class="font-mono text-emerald-200">128g</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Carbs</span><span class="font-mono text-emerald-200">184g</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Fats</span><span class="font-mono text-emerald-200">52g</span></div>
             </div>
           </div>
-          <div class="mt-3 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 font-mono text-[10px] text-emerald-300">
+          <div class="mt-3 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 font-mono text-[10px] text-emerald-300">
             Supabase Google &amp; Apple OAuth
           </div>
         </div>
       `,
       square: `
-        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-          <div class="flex items-center justify-between text-[10px] font-mono text-indigo-400">
+        <div class="p-3.5 rounded-2xl bg-indigo-500/[0.08] border border-indigo-400/25">
+          <div class="flex items-center justify-between text-[10px] font-mono text-indigo-300">
             <span>ORDER BOOK WS</span>
             <span>AES-256 + PINNING</span>
           </div>
@@ -114,19 +122,19 @@
             </svg>
           </div>
           <div class="mt-1 grid grid-cols-2 gap-2 text-[10px]">
-            <div class="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+            <div class="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
               <p class="text-slate-400">KYC Flow</p>
-              <p class="font-mono text-slate-100 mt-0.5">DigiLocker API</p>
+              <p class="font-mono text-indigo-200 mt-0.5">DigiLocker API</p>
             </div>
-            <div class="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+            <div class="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
               <p class="text-slate-400">Support</p>
-              <p class="font-mono text-slate-100 mt-0.5">Zendesk Bridge</p>
+              <p class="font-mono text-indigo-200 mt-0.5">Zendesk Bridge</p>
             </div>
           </div>
         </div>
       `,
       "oh-demand-food-delivery": `
-        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+        <div class="p-3.5 rounded-2xl bg-amber-500/[0.07] border border-amber-400/25">
           <div class="flex items-center justify-between text-[10px] font-mono text-amber-400">
             <span>3-APP ECOSYSTEM</span>
             <span>LIVE POLYLINE</span>
@@ -145,9 +153,9 @@
             </svg>
           </div>
           <div class="mt-1 grid grid-cols-3 gap-1.5 text-[9.5px] font-mono text-center">
-            <div class="py-1.5 rounded-lg bg-white/[0.04] text-slate-200">Customer</div>
-            <div class="py-1.5 rounded-lg bg-white/[0.04] text-slate-200">Driver</div>
-            <div class="py-1.5 rounded-lg bg-white/[0.04] text-slate-200">Kitchen</div>
+            <div class="py-1.5 rounded-lg bg-white/[0.04] text-amber-200">Customer</div>
+            <div class="py-1.5 rounded-lg bg-white/[0.04] text-amber-200">Driver</div>
+            <div class="py-1.5 rounded-lg bg-white/[0.04] text-amber-200">Kitchen</div>
           </div>
         </div>
       `,
@@ -174,7 +182,7 @@
           id="phone-inspect-btn"
           data-project-id="${escapeHtml(project.id)}"
           class="w-full py-2 px-3 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors"
-          style="background-color: ${project.accent}20; color: ${project.accent}; border: 1px solid ${project.accent}40;"
+          style="background-color: ${project.accent}24; color: ${project.accent}; border: 1px solid ${project.accent}48;"
         >
           <span>Inspect Architecture</span>
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -197,18 +205,19 @@
       "oh-demand-food-delivery": "Delivery",
     };
 
+    const metricAccents = ["#38BDF8", "#818CF8", "#34D399", "#F59E0B"];
     const initialProject = data.projects[0];
 
     container.innerHTML = `
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <!-- Left Minimalist Narrative -->
         <div class="lg:col-span-7">
-          <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-mono text-[11px]">
+          <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-600 dark:text-emerald-400 font-mono text-[11px]">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>${escapeHtml(profile.title)} • ${escapeHtml(profile.location)}</span>
           </div>
 
-          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mt-5 text-slate-900 dark:text-slate-50">
+          <h1 class="hero-name-gradient font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mt-5">
             ${escapeHtml(profile.name)}
           </h1>
 
@@ -216,21 +225,25 @@
             ${escapeHtml(profile.tagline)}
           </p>
 
-          <p class="mt-4 max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p class="mt-4 max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
             ${escapeHtml(profile.summary)}
           </p>
 
           <div class="mt-5 flex flex-wrap gap-1.5">
-            ${profile.coreCompetencies.map((item) => renderBadge(item)).join("")}
+            ${profile.coreCompetencies
+              .map((item, idx) =>
+                renderBadge(item, ACCENT_PALETTE[idx % ACCENT_PALETTE.length])
+              )
+              .join("")}
           </div>
 
           <div class="mt-7 flex flex-wrap gap-3">
             <a
               href="#projects"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-400 hover:bg-slate-800 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm transition-colors"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 via-cyan-400 to-indigo-500 hover:brightness-110 text-slate-950 font-semibold text-sm transition-all shadow-md shadow-sky-500/20"
             >
               <span>Explore Projects</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
               </svg>
             </a>
@@ -238,29 +251,30 @@
               href="${escapeHtml(profile.resumeUrl)}"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-sky-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
             >
               Download Resume
             </a>
             <a
               href="#contact"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-indigo-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
             >
               Contact
             </a>
           </div>
 
-          <!-- Minimal Inline Metrics Strip -->
+          <!-- Color-Coded Metrics Strip -->
           <div class="mt-9 pt-6 border-t border-slate-200/80 dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4">
             ${profile.metrics
-              .map(
-                (m) => `
-              <div>
-                <p class="font-display font-bold text-lg text-slate-900 dark:text-slate-50">${escapeHtml(m.value)}</p>
+              .map((m, idx) => {
+                const color = metricAccents[idx % metricAccents.length];
+                return `
+              <div class="pl-3 border-l-2" style="border-color: ${color}80;">
+                <p class="font-display font-bold text-lg" style="color: ${color};">${escapeHtml(m.value)}</p>
                 <p class="text-[11.5px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">${escapeHtml(m.label)}</p>
               </div>
-            `
-              )
+            `;
+              })
               .join("")}
           </div>
         </div>
@@ -268,15 +282,16 @@
         <!-- Right Interactive Mobile Runtime Simulator -->
         <div class="lg:col-span-5 flex justify-center lg:justify-end">
           <div id="device-simulator" class="phone-tilt-stage w-full max-w-[320px]">
+            <div id="phone-ambient-glow" class="phone-ambient-glow" style="--phone-accent: ${initialProject.accent};"></div>
             <div id="phone-shell" class="phone-shell">
               <div class="phone-screen">
                 <!-- Mobile Status Bar & Dynamic Island -->
                 <div class="px-4 pt-3 pb-2 flex items-center justify-between text-[10px] font-mono text-slate-400">
-                  <span>60.0 FPS</span>
+                  <span class="text-emerald-400">60.0 FPS</span>
                   <div class="phone-dynamic-island flex items-center justify-end px-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400/80"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400/90"></span>
                   </div>
-                  <span>DART 3</span>
+                  <span class="text-sky-400">DART 3</span>
                 </div>
 
                 <!-- Live App Preview Stage -->
@@ -285,7 +300,7 @@
                 </div>
 
                 <!-- Mini Mobile App Dock / Tab Bar -->
-                <div class="px-2.5 py-2.5 border-t border-white/[0.07] bg-white/[0.02] grid grid-cols-4 gap-1">
+                <div class="px-2.5 py-2.5 border-t border-white/[0.08] bg-white/[0.02] grid grid-cols-4 gap-1">
                   ${data.projects
                     .map(
                       (p, idx) => `
@@ -293,7 +308,7 @@
                       type="button"
                       class="phone-tab-btn px-1.5 py-1.5 rounded-lg font-mono text-[10px] transition-colors ${
                         idx === 0
-                          ? "bg-white/10 text-white font-semibold"
+                          ? "bg-white/15 text-white font-semibold"
                           : "text-slate-400 hover:text-slate-200"
                       }"
                       data-project-index="${idx}"
@@ -316,15 +331,18 @@
     const container = document.getElementById("experience-container");
     if (!container) return;
 
+    const expAccents = ["#34D399", "#38BDF8", "#818CF8", "#F59E0B"];
+
     const cards = data.experiences
       .map((exp, index) => {
         const initiallyExpanded = index === 0;
+        const accent = expAccents[index % expAccents.length];
         const bullets = exp.highlights
           .map((item, idx) => {
             const hiddenClass = !initiallyExpanded && idx >= 3 ? "hidden extra-bullet" : "";
             return `
               <li class="${hiddenClass} flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                <span class="mt-2 w-1 h-1 rounded-full bg-sky-400 shrink-0"></span>
+                <span class="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${accent};"></span>
                 <span>${escapeHtml(item)}</span>
               </li>
             `;
@@ -336,7 +354,8 @@
             ? `
             <button
               type="button"
-              class="exp-toggle-btn mt-4 inline-flex items-center gap-1.5 text-xs font-mono text-sky-600 dark:text-sky-400 hover:underline"
+              class="exp-toggle-btn mt-4 inline-flex items-center gap-1.5 text-xs font-mono hover:underline"
+              style="color: ${accent};"
               data-exp-index="${index}"
               data-expanded="${initiallyExpanded}"
               data-total="${exp.highlights.length}"
@@ -352,12 +371,14 @@
 
         return `
           <div class="reveal relative pl-7 sm:pl-9" style="--reveal-delay: ${index * 60}ms;">
-            <span class="absolute left-0 top-7 w-3 h-3 rounded-full border-2 ${
-              exp.isCurrent
-                ? "bg-emerald-400 border-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.6)]"
-                : "bg-slate-200 dark:bg-slate-800 border-sky-400"
-            }"></span>
-            <article class="spotlight-card p-6 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08]">
+            <span
+              class="absolute left-0 top-7 w-3 h-3 rounded-full border-2"
+              style="background-color: ${exp.isCurrent ? accent : "transparent"}; border-color: ${accent}; box-shadow: 0 0 12px ${accent}66;"
+            ></span>
+            <article
+              class="spotlight-card p-6 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08]"
+              style="--spotlight-color: ${accent}20;"
+            >
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div class="flex flex-wrap items-center gap-2.5">
@@ -366,15 +387,18 @@
                     </h3>
                     ${
                       exp.isCurrent
-                        ? '<span class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">Current</span>'
+                        ? '<span class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Current</span>'
                         : ""
                     }
                   </div>
-                  <p class="mt-0.5 text-sm font-medium text-sky-600 dark:text-sky-400">
+                  <p class="mt-0.5 text-sm font-medium" style="color: ${accent};">
                     ${escapeHtml(exp.role)} • ${escapeHtml(exp.location)}
                   </p>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
+                <span
+                  class="px-2.5 py-1 rounded-lg font-mono text-[11px] border"
+                  style="background-color: ${accent}12; border-color: ${accent}35; color: ${accent};"
+                >
                   ${escapeHtml(exp.period)}
                 </span>
               </div>
@@ -386,7 +410,7 @@
               ${toggleBtn}
 
               <div class="mt-5 pt-4 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap gap-1.5">
-                ${exp.techTags.map((tag) => renderBadge(tag)).join("")}
+                ${exp.techTags.map((tag) => renderBadge(tag, accent)).join("")}
               </div>
             </article>
           </div>
@@ -398,9 +422,10 @@
       ${renderSectionHeader(
         "01 // EXPERIENCE",
         "Work Experience",
-        "Over 6 years progressing from Junior Software Engineer to Senior Flutter Engineer across enterprise CRM, fintech, AI wellness, and on-demand delivery systems."
+        "Over 6 years progressing from Junior Software Engineer to Senior Flutter Engineer across enterprise CRM, fintech, AI wellness, and on-demand delivery systems.",
+        "#38BDF8"
       )}
-      <div class="relative space-y-5 before:content-[''] before:absolute before:left-[5px] before:top-8 before:bottom-8 before:w-px before:bg-slate-200 dark:before:bg-white/[0.1]">
+      <div class="relative space-y-5 before:content-[''] before:absolute before:left-[5px] before:top-8 before:bottom-8 before:w-px before:bg-gradient-to-b before:from-emerald-400/60 before:via-sky-400/50 before:to-amber-400/40">
         ${cards}
       </div>
     `;
@@ -435,14 +460,14 @@
         return `
         <article
           class="reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between"
-          style="--reveal-delay: ${index * 70}ms;"
+          style="--reveal-delay: ${index * 70}ms; --spotlight-color: ${project.accent}24; border-top: 2px solid ${project.accent}88;"
         >
           <div>
             <div class="flex items-center justify-between gap-2">
               <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color: ${project.accent}">
                 ${escapeHtml(project.domain)}
               </p>
-              <span class="w-2 h-2 rounded-full" style="background-color: ${project.accent}"></span>
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${project.accent}; box-shadow: 0 0 10px ${project.accent}80;"></span>
             </div>
             <h3 class="font-display text-2xl font-bold mt-2 text-slate-900 dark:text-slate-50">
               ${escapeHtml(project.title)}
@@ -460,7 +485,7 @@
                 .map(
                   (h) => `
                 <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <span class="mt-2 w-1 h-1 rounded-full shrink-0" style="background-color: ${project.accent}"></span>
+                  <span class="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${project.accent}"></span>
                   <span>${escapeHtml(h)}</span>
                 </li>
               `
@@ -482,7 +507,7 @@
             <button
               type="button"
               class="open-project-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
-              style="background-color: ${project.accent}1A; color: ${project.accent};"
+              style="background-color: ${project.accent}1D; color: ${project.accent}; border: 1px solid ${project.accent}35;"
               data-project-id="${escapeHtml(project.id)}"
             >
               <span>View Architecture &amp; Contributions</span>
@@ -500,7 +525,8 @@
       ${renderSectionHeader(
         "02 // FEATURED PROJECTS",
         "Production Systems & Case Studies",
-        "End-to-end mobile ecosystems engineered with custom Method Channels, multi-tenant architectures, AI workflows, and enterprise-grade security."
+        "End-to-end mobile ecosystems engineered with custom Method Channels, multi-tenant architectures, AI workflows, and enterprise-grade security.",
+        "#818CF8"
       )}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">${cards}</div>
     `;
@@ -519,28 +545,33 @@
     if (!container) return;
 
     const cards = data.skillCategories
-      .map(
-        (cat, index) => `
+      .map((cat, index) => {
+        const accent = ACCENT_PALETTE[index % ACCENT_PALETTE.length];
+        return `
         <article
           class="reveal spotlight-card p-6 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08]"
-          style="--reveal-delay: ${index * 60}ms;"
+          style="--reveal-delay: ${index * 60}ms; --spotlight-color: ${accent}20; border-top: 2px solid ${accent}7A;"
         >
-          <h3 class="font-display text-base font-bold text-slate-900 dark:text-slate-50">
-            ${escapeHtml(cat.title)}
-          </h3>
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${accent};"></span>
+            <h3 class="font-display text-base font-bold text-slate-900 dark:text-slate-50">
+              ${escapeHtml(cat.title)}
+            </h3>
+          </div>
           <div class="mt-4 flex flex-wrap gap-1.5">
-            ${cat.skills.map((skill) => renderBadge(skill)).join("")}
+            ${cat.skills.map((skill) => renderBadge(skill, accent)).join("")}
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
 
     container.innerHTML = `
       ${renderSectionHeader(
         "03 // TECHNICAL SKILLS",
         "Engineering Stack & Capabilities",
-        "Languages, state management frameworks, databases, mobile security protocols, and automated delivery pipelines."
+        "Languages, state management frameworks, databases, mobile security protocols, and automated delivery pipelines.",
+        "#34D399"
       )}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">${cards}</div>
     `;
@@ -550,16 +581,21 @@
     const container = document.getElementById("education-container");
     if (!container) return;
     const { education } = data;
+    const accent = "#F59E0B";
 
     container.innerHTML = `
       ${renderSectionHeader(
         "04 // EDUCATION",
         "Academic Background",
-        "Undergraduate engineering foundation in Computer Science."
+        "Undergraduate engineering foundation in Computer Science.",
+        accent
       )}
-      <div class="reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div
+        class="reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/90 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-5"
+        style="--spotlight-color: ${accent}20; border-left: 3px solid ${accent};"
+      >
         <div class="flex items-start gap-4">
-          <div class="p-3 rounded-xl bg-sky-500/10 text-sky-500 dark:text-sky-400 shrink-0">
+          <div class="p-3 rounded-xl shrink-0" style="background-color: ${accent}1A; color: ${accent};">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0v6m-6-3v3c0 1.66 2.69 3 6 3s6-1.34 6-3v-3" />
             </svg>
@@ -568,16 +604,16 @@
             <h3 class="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
               ${escapeHtml(education.institution)} (${escapeHtml(education.university)})
             </h3>
-            <p class="mt-1 text-sm sm:text-base text-sky-600 dark:text-sky-400 font-medium">
+            <p class="mt-1 text-sm sm:text-base font-medium" style="color: ${accent};">
               ${escapeHtml(education.degree)} • ${escapeHtml(education.location)}
             </p>
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <span class="px-3 py-1.5 rounded-lg font-mono text-xs bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200">
+          <span class="px-3 py-1.5 rounded-lg font-mono text-xs border" style="background-color: ${accent}14; border-color: ${accent}38; color: ${accent};">
             ${escapeHtml(education.period)}
           </span>
-          <span class="px-3 py-1.5 rounded-lg font-mono text-xs bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200">
+          <span class="px-3 py-1.5 rounded-lg font-mono text-xs border" style="background-color: ${accent}14; border-color: ${accent}38; color: ${accent};">
             GPA: ${escapeHtml(education.gpa)}
           </span>
         </div>
@@ -594,14 +630,15 @@
       ${renderSectionHeader(
         "05 // CONTACT",
         "Let's Build Something High-Performance",
-        "Open to Senior Flutter / Mobile Architect roles, cross-platform consulting, and technical leadership opportunities."
+        "Open to Senior Flutter / Mobile Architect roles, cross-platform consulting, and technical leadership opportunities.",
+        "#A78BFA"
       )}
       <div class="reveal flex flex-wrap gap-3">
         <a
           href="mailto:${escapeHtml(profile.email)}"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-400 hover:bg-slate-800 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-semibold text-sm transition-colors"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 via-cyan-400 to-indigo-500 hover:brightness-110 text-slate-950 font-semibold text-sm transition-all shadow-md shadow-sky-500/20"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" />
           </svg>
           ${escapeHtml(profile.email)}
@@ -610,7 +647,7 @@
           href="${escapeHtml(profile.resumeUrl)}"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-sky-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
         >
           Download Resume PDF
         </a>
@@ -621,7 +658,7 @@
             href="${escapeHtml(profile.githubUrl)}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-indigo-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
           >
             GitHub
           </a>
@@ -635,7 +672,7 @@
             href="${escapeHtml(profile.linkedinUrl)}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.12] hover:border-sky-500 text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-white/[0.14] hover:border-emerald-400 bg-white/60 dark:bg-white/[0.03] text-slate-800 dark:text-slate-100 font-semibold text-sm transition-colors"
           >
             LinkedIn
           </a>
@@ -781,8 +818,8 @@
     if (!themeIcon) return;
     const isDark = document.documentElement.classList.contains("dark");
     themeIcon.innerHTML = isDark
-      ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>'
-      : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>';
+      ? '<svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>'
+      : '<svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>';
   }
 
   const savedTheme = localStorage.getItem("portfolio-theme");
@@ -801,6 +838,7 @@
   function initDeviceSimulator() {
     const simulator = document.getElementById("device-simulator");
     const phoneShell = document.getElementById("phone-shell");
+    const ambientGlow = document.getElementById("phone-ambient-glow");
     const stage = document.getElementById("phone-screen-stage");
     if (!simulator || !stage) return;
 
@@ -821,11 +859,14 @@
       if (!project) return;
       activeIndex = index;
       stage.innerHTML = renderPhonePreviewScreen(project);
+      if (ambientGlow) {
+        ambientGlow.style.setProperty("--phone-accent", project.accent);
+      }
       bindInspectButton();
 
       simulator.querySelectorAll(".phone-tab-btn").forEach((btn, idx) => {
         const isActive = idx === index;
-        btn.classList.toggle("bg-white/10", isActive);
+        btn.classList.toggle("bg-white/15", isActive);
         btn.classList.toggle("text-white", isActive);
         btn.classList.toggle("font-semibold", isActive);
         btn.classList.toggle("text-slate-400", !isActive);
