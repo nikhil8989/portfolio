@@ -30,6 +30,15 @@ jobs:
           mkdir -p dist
           cp index.html dist/
           cp -r css js assets dist/
+          SHORT_SHA="${GITHUB_SHA::7}"
+          sed -i \
+            -e "s|href=\"css/styles.css\"|href=\"css/styles.css?v=${SHORT_SHA}\"|g" \
+            -e "s|src=\"js/resume-data.js\"|src=\"js/resume-data.js?v=${SHORT_SHA}\"|g" \
+            -e "s|src=\"js/app.js\"|src=\"js/app.js?v=${SHORT_SHA}\"|g" \
+            dist/index.html
+          grep -q "js/resume-data.js?v=${SHORT_SHA}" dist/index.html
+          grep -q "js/app.js?v=${SHORT_SHA}" dist/index.html
+          grep -q "css/styles.css?v=${SHORT_SHA}" dist/index.html
           touch dist/.nojekyll
 
       - name: Setup GitHub Pages
