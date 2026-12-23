@@ -312,7 +312,7 @@
       "pharma-crm": "Pharma",
       vitbite: "VitBite",
       square: "Square",
-      "oh-demand-food-delivery": "Delivery",
+      "oh-demand-food-delivery": "Food",
       grocegear: "Groce",
     };
 
