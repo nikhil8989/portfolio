@@ -27,6 +27,8 @@
     "#F59E0B": "var(--accent-amber)",
     "#FB7185": "var(--accent-rose)",
     "#A78BFA": "var(--accent-violet)",
+    "#F97316": "var(--accent-orange)",
+    "#FB923C": "var(--accent-orange)",
   };
 
   function resolveAccent(colorOrVar) {
@@ -269,6 +271,37 @@
           </div>
         </div>
       `,
+      imfu: `
+        <div class="p-3.5 rounded-2xl bg-orange-500/[0.08] border border-orange-400/25">
+          <div class="flex items-center justify-between text-[10px] font-mono text-orange-300">
+            <span>B2B PHARMA</span>
+            <span>24×7 SUPPLY</span>
+          </div>
+          <div class="mt-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <div class="flex items-center justify-between gap-2 text-[10px]">
+              <span class="font-semibold text-slate-100">Strip SKU Catalog</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[9px]">In Stock</span>
+            </div>
+            <div class="mt-1.5 flex items-center gap-1.5 text-[9px] font-mono">
+              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">Limited</span>
+              <span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300">No Stock</span>
+              <span class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-200 ml-auto">MRP · PTR</span>
+            </div>
+          </div>
+          <div class="mt-2 grid grid-cols-3 gap-1 text-[9.5px] font-mono text-center">
+            <div class="py-1.5 rounded-lg bg-orange-500/25 border border-orange-400/35 text-orange-200">Pending</div>
+            <div class="py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-slate-300">Processing</div>
+            <div class="py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-emerald-300">Completed</div>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[9.5px] font-mono text-orange-200/85">
+            <span>OTP Auth</span>
+            <span>•</span>
+            <span>Expiry &amp; Return</span>
+            <span>•</span>
+            <span>Schemes</span>
+          </div>
+        </div>
+      `,
     };
 
     return `
@@ -314,6 +347,7 @@
       square: "Square",
       "oh-demand-food-delivery": "Food",
       grocegear: "Groce",
+      imfu: "IMFU",
     };
 
     const metricAccents = [
@@ -431,7 +465,7 @@
                   role="tablist"
                   aria-label="Featured mobile app previews"
                   class="px-2 py-2.5 border-t border-white/[0.08] bg-white/[0.02] grid gap-1"
-                  style="grid-template-columns: repeat(${data.projects.length}, minmax(0, 1fr));"
+                  style="grid-template-columns: repeat(${data.projects.length > 5 ? 3 : data.projects.length}, minmax(0, 1fr));"
                 >
                   ${data.projects
                     .map(
@@ -601,6 +635,7 @@
     if (filterKey === "ai") return domain.includes("ai") || domain.includes("health");
     if (filterKey === "fintech") return domain.includes("fintech") || domain.includes("crypto");
     if (filterKey === "delivery") return domain.includes("delivery");
+    if (filterKey === "medical") return domain.includes("medical") || domain.includes("b2b");
     return true;
   }
 
@@ -614,6 +649,7 @@
       { key: "ai", label: "AI & Health" },
       { key: "fintech", label: "Fintech" },
       { key: "delivery", label: "On-Demand Delivery" },
+      { key: "medical", label: "B2B Medical" },
     ];
 
     const cards = data.projects
@@ -621,23 +657,26 @@
         const accent = resolveAccent(project.accent);
         const extraTechCount = project.techStack.length - 4;
         const hasApps = Array.isArray(project.apps) && project.apps.length > 0;
-        const appsMarkup = hasApps
+        const hasModules = Array.isArray(project.modules) && project.modules.length > 0;
+        const isWideCard = hasApps || hasModules;
+        const subItems = hasApps ? project.apps : hasModules ? project.modules : [];
+        const appsMarkup = isWideCard
           ? `
             <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${project.apps
+              ${subItems
                 .map(
-                  (app) => `
+                  (item) => `
                 <div class="p-4 rounded-xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.07]">
                   <div class="flex items-center justify-between gap-2">
                     <h4 class="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
-                      ${escapeHtml(app.name)}
+                      ${escapeHtml(item.name)}
                     </h4>
                     <span class="accent-badge px-2 py-0.5 rounded-md font-mono text-[10px] border shrink-0" style="--badge-accent: ${accent};">
-                      ${escapeHtml(app.role)}
+                      ${escapeHtml(item.role)}
                     </span>
                   </div>
                   <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    ${escapeHtml(app.description)}
+                    ${escapeHtml(item.description)}
                   </p>
                 </div>
               `
@@ -648,7 +687,7 @@
           : "";
         return `
         <article
-          class="project-card-item ${hasApps ? "md:col-span-2" : ""} reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/95 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between"
+          class="project-card-item ${isWideCard ? "md:col-span-2" : ""} reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/95 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between"
           data-project-id="${escapeHtml(project.id)}"
           style="--reveal-delay: ${index * 70}ms; --spotlight-color: color-mix(in srgb, ${accent} 16%, transparent); border-top: 2px solid ${accent};"
         >
@@ -671,9 +710,9 @@
 
             ${appsMarkup}
 
-            <ul class="mt-4 ${hasApps ? "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2" : "space-y-2"}">
+            <ul class="mt-4 ${isWideCard ? "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2" : "space-y-2"}">
               ${project.keyHighlights
-                .slice(0, hasApps ? 4 : 2)
+                .slice(0, isWideCard ? 4 : 2)
                 .map(
                   (h) => `
                 <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -686,16 +725,16 @@
             </ul>
 
             <div class="mt-4 flex flex-wrap gap-1.5">
-              ${project.techStack.slice(0, hasApps ? project.techStack.length : 4).map((tech) => renderBadge(tech, accent)).join("")}
+              ${project.techStack.slice(0, isWideCard ? project.techStack.length : 4).map((tech) => renderBadge(tech, accent)).join("")}
               ${
-                !hasApps && extraTechCount > 0
+                !isWideCard && extraTechCount > 0
                   ? `<span class="px-2 py-1 rounded-lg font-mono text-[11px] text-slate-500 dark:text-slate-400">+${extraTechCount}</span>`
                   : ""
               }
             </div>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-white/[0.06]">
+          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center gap-3">
             <button
               type="button"
               class="open-project-btn accent-badge inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-opacity hover:opacity-90"
@@ -707,6 +746,23 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
               </svg>
             </button>
+            ${
+              project.storeUrl
+                ? `
+              <a
+                href="${escapeHtml(project.storeUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-white/[0.14] text-slate-700 dark:text-slate-200 hover:border-orange-500/60 transition-colors"
+              >
+                <span>${escapeHtml(project.storeLabel || "View Store Listing")}</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5m0 0v5m0-5L10 14M5 7v11a1 1 0 001 1h11" />
+                </svg>
+              </a>
+            `
+                : ""
+            }
           </div>
         </article>
       `;
@@ -950,26 +1006,49 @@
     modalTitle.textContent = project.title;
     modalSubtitle.textContent = project.subtitle;
 
+    const hasApps = Array.isArray(project.apps) && project.apps.length > 0;
+    const hasModules = Array.isArray(project.modules) && project.modules.length > 0;
+    const modalSubItems = hasApps ? project.apps : hasModules ? project.modules : [];
+    const modalSubHeading = hasApps ? "Ecosystem Applications" : "Core Functional Modules";
+
+    const statsSection =
+      Array.isArray(project.stats) && project.stats.length > 0
+        ? `
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        ${project.stats
+          .map(
+            (stat) => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08]">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(stat.label)}</p>
+            <p class="mt-0.5 text-xs font-semibold text-slate-900 dark:text-slate-100 break-words">${escapeHtml(stat.value)}</p>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `
+        : "";
+
     const appsSection =
-      Array.isArray(project.apps) && project.apps.length > 0
+      modalSubItems.length > 0
         ? `
       <div>
-        <h4 class="font-display text-lg font-bold text-slate-900 dark:text-slate-50 mb-3">Ecosystem Applications</h4>
+        <h4 class="font-display text-lg font-bold text-slate-900 dark:text-slate-50 mb-3">${modalSubHeading}</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          ${project.apps
+          ${modalSubItems
             .map(
-              (app) => `
+              (item) => `
             <div class="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08]">
               <div class="flex items-start justify-between gap-2">
-                <h5 class="font-display text-base font-bold text-slate-900 dark:text-slate-50">${escapeHtml(app.name)}</h5>
-                <span class="accent-badge px-2 py-0.5 rounded-md font-mono text-[10px] border shrink-0" style="--badge-accent: ${accent};">${escapeHtml(app.role)}</span>
+                <h5 class="font-display text-base font-bold text-slate-900 dark:text-slate-50">${escapeHtml(item.name)}</h5>
+                <span class="accent-badge px-2 py-0.5 rounded-md font-mono text-[10px] border shrink-0" style="--badge-accent: ${accent};">${escapeHtml(item.role)}</span>
               </div>
-              <p class="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(app.description)}</p>
+              <p class="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(item.description)}</p>
               ${
-                Array.isArray(app.features) && app.features.length
+                Array.isArray(item.features) && item.features.length
                   ? `
                 <ul class="mt-3 space-y-1.5">
-                  ${app.features
+                  ${item.features
                     .map(
                       (feat) => `
                     <li class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -992,8 +1071,28 @@
     `
         : "";
 
+    const storeActionSection = project.storeUrl
+      ? `
+      <div class="pt-4 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-wrap gap-3">
+        <a
+          href="${escapeHtml(project.storeUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="accent-badge inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-opacity hover:opacity-90"
+          style="--badge-accent: ${accent};"
+        >
+          <span>${escapeHtml(project.storeLabel || "View Store Listing")}</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5m0 0v5m0-5L10 14M5 7v11a1 1 0 001 1h11" />
+          </svg>
+        </a>
+      </div>
+    `
+      : "";
+
     modalBody.innerHTML = `
       <p class="text-base text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(project.overview)}</p>
+      ${statsSection}
       ${appsSection}
       <div>
         <h4 class="font-display text-lg font-bold text-slate-900 dark:text-slate-50 mb-3">Architecture &amp; Product Highlights</h4>
@@ -1031,8 +1130,10 @@
           ${project.techStack.map((tech) => renderBadge(tech, accent)).join("")}
         </div>
       </div>
+      ${storeActionSection}
     `;
 
+    modalBody.scrollTop = 0;
     modal.classList.remove("hidden");
     modal.classList.add("flex");
     modal.setAttribute("aria-hidden", "false");

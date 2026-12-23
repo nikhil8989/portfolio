@@ -18,7 +18,7 @@ window.RESUME_DATA = Object.freeze({
       "Senior Flutter Engineer with 6+ years of full-lifecycle experience in architecting robust, cross-platform mobile solutions for Android and iOS. Proficient in bridging native functionalities through custom Method Channels and developing modular, white-labeled frameworks for multi-tenant enterprise applications. Deep expertise in integrating complex third-party services, including Google Maps, Supabase/Azure AD authentication, and advanced monetization via RevenueCat. Dedicated to engineering excellence through performance profiling, TDD, and optimizing UI/UX to a consistent 60 FPS in high-concurrency environments.",
     metrics: [
       { value: "6+ Years", label: "Full-Lifecycle Mobile Engineering", icon: "timeline" },
-      { value: "4+ Domains", label: "CRM, Fintech, AI Health & Delivery", icon: "layers" },
+      { value: "5+ Domains", label: "CRM, Fintech, AI, B2B Med & Delivery", icon: "layers" },
       { value: "60 FPS", label: "Performance Profiling & TDD Focus", icon: "zap" },
       { value: "Enterprise", label: "Security, Method Channels & CI/CD", icon: "shield" },
     ],
@@ -355,6 +355,98 @@ window.RESUME_DATA = Object.freeze({
         "Dio",
         "Secure Storage",
         "REST APIs",
+      ],
+    },
+    {
+      id: "imfu",
+      title: "IMFU",
+      subtitle: "24/7 B2B Medical Supply & Pharmacy Ordering Platform",
+      domain: "B2B Medical Supply & Delivery",
+      accent: "#F97316",
+      badgeClass: "orange",
+      storeUrl: "https://play.google.com/store/apps/details?id=com.imfu&hl=en_IN",
+      storeLabel: "View on Google Play",
+      stats: [
+        { label: "Organization", value: "Techhelper Technologies" },
+        { label: "Package ID", value: "com.imfu" },
+        { label: "Downloads", value: "500+" },
+        { label: "Play Rating", value: "3.9 ★ (15 reviews)" },
+        { label: "Latest Release", value: "v1.7.11 · Aug 2024" },
+      ],
+      overview:
+        "A B2B medical supply mobile platform ('I M For U') published on Google Play by Techhelper Technologies that enables retail medical store owners to place pharmaceutical orders 24×7 and receive fulfillment within a few hours—digitizing wholesale procurement, scheme discovery, returns, and order tracking.",
+      modules: [
+        {
+          name: "Authentication & Onboarding",
+          role: "Access & Security",
+          description:
+            "Frictionless retailer onboarding supporting phone-number OTP verification, email login fallback, new account registration, and credential management.",
+          features: [
+            "Mobile number login with one-tap GET OTP verification flow",
+            "Alternate Login with Email option and new retailer Sign Up",
+            "In-drawer Change Password, Logout, and session persistence",
+          ],
+        },
+        {
+          name: "Catalog, Search & Smart Ordering",
+          role: "B2B Ordering",
+          description:
+            "Fast wholesale medicine discovery featuring category dropdown filtering, live product search, real-time stock indicators, and quick quantity entry modals.",
+          features: [
+            "Category dropdown filtering with live search bar and filter controls",
+            "Color-coded stock status: In Stock (green), Limited Stock (blue), No Stock (red)",
+            "SKU cards displaying pack/strip size, MRP, PTA/PTR pricing, and promotional scheme badges",
+            "Numeric-keypad quantity entry modal with instant Add to Cart and Order History shortcut",
+          ],
+        },
+        {
+          name: "Order Lifecycle & Fulfillment",
+          role: "Tracking",
+          description:
+            "End-to-end order visibility across a three-stage tabbed pipeline so retail pharmacists can monitor every purchase order from submission to completion.",
+          features: [
+            "Tabbed order tracker covering Pending, Processing, and Completed states",
+            "Order cards displaying Order ID, item count, order date, status, and INR total",
+            "Top-bar notification bell and cart shortcuts for instant status updates",
+          ],
+        },
+        {
+          name: "Schemes, Returns, Wallet & Support",
+          role: "Retention & Ops",
+          description:
+            "Wholesale business utilities covering promotional offers, expired-stock returns, retailer rewards, integrated payments, and direct phone support.",
+          features: [
+            "3×2 home dashboard linking New Order, My Order, Product Search, Expiry & Return, My Profile, and Schemes",
+            "Slide-out navigation drawer with retailer profile header, Wallet/Rewards, and Call Us support",
+            "Promotional carousel banners and multi-brand showcase highlighting wholesale deals",
+            "Integrated digital payments (added in v1.7.x updates), Terms & Conditions, and Privacy Policy",
+          ],
+        },
+      ],
+      keyHighlights: [
+        "Digitized 24×7 wholesale procurement for retail medical owners with rapid, few-hour fulfillment workflows across medicine categories.",
+        "Designed an intuitive 3×2 home dashboard surfacing New Order, My Order, Product Search, Expiry & Return, My Profile, and Schemes alongside promotional carousels.",
+        "Implemented real-time inventory visibility with three-tier color-coded stock badges (In Stock, Limited Stock, No Stock) paired with MRP, PTA, pack details, and Buy-X-Get-1 scheme badges.",
+        "Streamlined bulk repeat ordering using a numeric-keypad quantity modal, persistent cart access, and a Pending / Processing / Completed tabbed order tracker.",
+        "Shipped production Android releases (com.imfu) on Google Play and PhonePe Appstore with 500+ downloads, 3.9★ rating, and v1.7.x updates adding a refreshed UI and digital payments.",
+      ],
+      technicalContributions: [
+        "Contributed to mobile client architecture and REST API integration for authentication, product catalog, cart, and order tracking flows at Techhelper Technologies.",
+        "Integrated token-based authentication backed by Python/Django & FastAPI services supporting mobile OTP, email login, and secure password management.",
+        "Built responsive native/cross-platform UI flows (Flutter & Android/Kotlin MVVM with Retrofit/Dio and local persistence) for fast catalog search and quantity entry.",
+        "Connected Firebase push notifications and real-time order status updates alongside direct support calling, Wallet/Rewards, and Expiry & Return workflows.",
+        "Packaged and maintained lightweight Android builds (~15–22 MB across releases, supporting Android 5.0+) with ongoing bug fixes and performance improvements.",
+      ],
+      techStack: [
+        "Flutter",
+        "Android (Kotlin)",
+        "REST APIs",
+        "Django / FastAPI",
+        "OTP Auth",
+        "Firebase FCM",
+        "Payments",
+        "Google Play Release",
+        "B2B E-Commerce",
       ],
     },
   ],

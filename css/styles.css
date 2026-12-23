@@ -10,6 +10,7 @@
   --accent-amber: #b45309;
   --accent-rose: #be123c;
   --accent-violet: #6d28d9;
+  --accent-orange: #c2410c;
 }
 
 html.dark {
@@ -20,6 +21,7 @@ html.dark {
   --accent-amber: #fbbf24;
   --accent-rose: #fb7185;
   --accent-violet: #a78bfa;
+  --accent-orange: #fb923c;
 }
 
 /* Accessible Skip-to-Content Link */
