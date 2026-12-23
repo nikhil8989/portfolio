@@ -298,6 +298,65 @@ window.RESUME_DATA = Object.freeze({
         "Flutter DevTools",
       ],
     },
+    {
+      id: "grocegear",
+      title: "Grocegear",
+      subtitle: "On-Demand Grocery Commerce & Genie / Driver App Ecosystem",
+      domain: "Grocery & Last-Mile Delivery",
+      accent: "#FB7185",
+      badgeClass: "rose",
+      overview:
+        "A dual-app on-demand grocery ecosystem built with Flutter, pairing the Grocegear customer ordering experience with the companion Genie / Driver fulfillment app—connected through real-time order dispatch, live GPS tracking, and instant status synchronization.",
+      apps: [
+        {
+          name: "Grocegear Customer App",
+          role: "Shopping & Ordering",
+          description:
+            "Streamlined grocery browsing, smart cart management, address/slot selection, secure checkout, and live order tracking from confirmation to doorstep.",
+          features: [
+            "Category browsing, product search, and variant/quantity cart controls",
+            "Saved delivery addresses with Google Maps location pin & slot scheduling",
+            "Online payment integration and live order lifecycle notifications",
+          ],
+        },
+        {
+          name: "Genie / Driver App",
+          role: "Delivery Partner & Fulfillment",
+          description:
+            "Companion fulfillment app for delivery partners (Genies) to receive real-time order requests, manage pickups and drop-offs, navigate routes, and track completed deliveries.",
+          features: [
+            "Online/offline availability toggle with instant order assignment alerts",
+            "Step-by-step pickup, arrival, and proof-of-delivery status workflows",
+            "Live background GPS tracking, route navigation, and delivery history",
+          ],
+        },
+      ],
+      keyHighlights: [
+        "Built a coordinated two-app Flutter ecosystem spanning the Grocegear storefront app and the Genie / Driver delivery partner app with synchronized order states.",
+        "Implemented real-time dispatch notifications, order assignment handling, and live delivery progress updates via Firebase Cloud Messaging and socket-driven events.",
+        "Integrated Google Maps location services with live driver coordinates, pickup/drop-off pins, and turn-by-turn route navigation workflows.",
+        "Designed an intuitive Genie / Driver workflow supporting duty-status toggles, multi-stage order transitions (Accepted, Picked Up, Out for Delivery, Delivered), and delivery history.",
+        "Delivered responsive, smooth 60 FPS product catalogs, cart state synchronization, and checkout flows optimized for mobile grocery shopping.",
+      ],
+      technicalContributions: [
+        "Architected clean, modular Flutter codebases separating UI, state management, and data repositories for maintainability across customer and driver workflows.",
+        "Implemented real-time location tracking and background-aware status updates in the Genie / Driver app to keep customer ETAs and dispatch status accurate.",
+        "Integrated RESTful APIs with Dio, secure local token persistence via Flutter Secure Storage, and robust error/retry handling for low-connectivity field conditions.",
+        "Added push notification routing with Firebase Cloud Messaging so both customers and drivers land directly on the active order screen on tap.",
+        "Applied consistent theming, reusable widgets, and list/image caching across both applications to maintain smooth scrolling and rapid feature iteration.",
+      ],
+      techStack: [
+        "Flutter",
+        "Dart",
+        "Genie / Driver App",
+        "Google Maps",
+        "Live GPS Tracking",
+        "FCM",
+        "Dio",
+        "Secure Storage",
+        "REST APIs",
+      ],
+    },
   ],
 
   skillCategories: [

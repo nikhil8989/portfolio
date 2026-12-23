@@ -243,6 +243,32 @@
           </div>
         </div>
       `,
+      grocegear: `
+        <div class="p-3.5 rounded-2xl bg-rose-500/[0.07] border border-rose-400/25">
+          <div class="flex items-center justify-between text-[10px] font-mono text-rose-400">
+            <span>GROCERY + GENIE</span>
+            <span>LIVE DISPATCH</span>
+          </div>
+          <div class="mt-3 py-1">
+            <svg class="w-full h-16" viewBox="0 0 200 64" fill="none">
+              <path
+                d="M22 44 C64 44, 78 18, 118 28 C144 35, 160 20, 178 20"
+                stroke="#FB7185"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                class="animate-route-flow"
+              />
+              <circle cx="22" cy="44" r="5" fill="#FB7185" />
+              <circle cx="118" cy="28" r="4" fill="#FBBF24" />
+              <circle cx="178" cy="20" r="5" fill="#34D399" />
+            </svg>
+          </div>
+          <div class="mt-1 grid grid-cols-2 gap-1.5 text-[9.5px] font-mono text-center">
+            <div class="py-1.5 px-1 rounded-lg bg-white/[0.04] border border-white/[0.06] text-rose-200">Customer App</div>
+            <div class="py-1.5 px-1 rounded-lg bg-white/[0.04] border border-white/[0.06] text-rose-200">Genie / Driver</div>
+          </div>
+        </div>
+      `,
     };
 
     return `
@@ -287,6 +313,7 @@
       vitbite: "VitBite",
       square: "Square",
       "oh-demand-food-delivery": "Delivery",
+      grocegear: "Groce",
     };
 
     const metricAccents = [
@@ -403,7 +430,8 @@
                 <div
                   role="tablist"
                   aria-label="Featured mobile app previews"
-                  class="px-2.5 py-2.5 border-t border-white/[0.08] bg-white/[0.02] grid grid-cols-4 gap-1"
+                  class="px-2 py-2.5 border-t border-white/[0.08] bg-white/[0.02] grid gap-1"
+                  style="grid-template-columns: repeat(${data.projects.length}, minmax(0, 1fr));"
                 >
                   ${data.projects
                     .map(
@@ -413,12 +441,13 @@
                       role="tab"
                       aria-selected="${idx === 0 ? "true" : "false"}"
                       aria-controls="phone-screen-stage"
-                      class="phone-tab-btn px-1.5 py-1.5 rounded-lg font-mono text-[10px] transition-colors ${
+                      class="phone-tab-btn px-1 py-1.5 rounded-lg font-mono text-[9.5px] truncate transition-colors ${
                         idx === 0
                           ? "bg-white/15 text-white font-semibold"
                           : "text-slate-400 hover:text-slate-200"
                       }"
                       data-project-index="${idx}"
+                      title="${escapeHtml(p.title)}"
                     >
                       ${escapeHtml(shortLabels[p.id] || p.title)}
                     </button>
@@ -591,9 +620,35 @@
       .map((project, index) => {
         const accent = resolveAccent(project.accent);
         const extraTechCount = project.techStack.length - 4;
+        const hasApps = Array.isArray(project.apps) && project.apps.length > 0;
+        const appsMarkup = hasApps
+          ? `
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${project.apps
+                .map(
+                  (app) => `
+                <div class="p-4 rounded-xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.07]">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
+                      ${escapeHtml(app.name)}
+                    </h4>
+                    <span class="accent-badge px-2 py-0.5 rounded-md font-mono text-[10px] border shrink-0" style="--badge-accent: ${accent};">
+                      ${escapeHtml(app.role)}
+                    </span>
+                  </div>
+                  <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    ${escapeHtml(app.description)}
+                  </p>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          `
+          : "";
         return `
         <article
-          class="project-card-item reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/95 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between"
+          class="project-card-item ${hasApps ? "md:col-span-2" : ""} reveal spotlight-card p-6 sm:p-7 rounded-2xl bg-white/95 dark:bg-brand-darkCard/90 border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between"
           data-project-id="${escapeHtml(project.id)}"
           style="--reveal-delay: ${index * 70}ms; --spotlight-color: color-mix(in srgb, ${accent} 16%, transparent); border-top: 2px solid ${accent};"
         >
@@ -614,9 +669,11 @@
               ${escapeHtml(project.overview)}
             </p>
 
-            <ul class="mt-4 space-y-2">
+            ${appsMarkup}
+
+            <ul class="mt-4 ${hasApps ? "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2" : "space-y-2"}">
               ${project.keyHighlights
-                .slice(0, 2)
+                .slice(0, hasApps ? 4 : 2)
                 .map(
                   (h) => `
                 <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -629,9 +686,9 @@
             </ul>
 
             <div class="mt-4 flex flex-wrap gap-1.5">
-              ${project.techStack.slice(0, 4).map((tech) => renderBadge(tech, accent)).join("")}
+              ${project.techStack.slice(0, hasApps ? project.techStack.length : 4).map((tech) => renderBadge(tech, accent)).join("")}
               ${
-                extraTechCount > 0
+                !hasApps && extraTechCount > 0
                   ? `<span class="px-2 py-1 rounded-lg font-mono text-[11px] text-slate-500 dark:text-slate-400">+${extraTechCount}</span>`
                   : ""
               }
@@ -893,8 +950,51 @@
     modalTitle.textContent = project.title;
     modalSubtitle.textContent = project.subtitle;
 
+    const appsSection =
+      Array.isArray(project.apps) && project.apps.length > 0
+        ? `
+      <div>
+        <h4 class="font-display text-lg font-bold text-slate-900 dark:text-slate-50 mb-3">Ecosystem Applications</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${project.apps
+            .map(
+              (app) => `
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08]">
+              <div class="flex items-start justify-between gap-2">
+                <h5 class="font-display text-base font-bold text-slate-900 dark:text-slate-50">${escapeHtml(app.name)}</h5>
+                <span class="accent-badge px-2 py-0.5 rounded-md font-mono text-[10px] border shrink-0" style="--badge-accent: ${accent};">${escapeHtml(app.role)}</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(app.description)}</p>
+              ${
+                Array.isArray(app.features) && app.features.length
+                  ? `
+                <ul class="mt-3 space-y-1.5">
+                  ${app.features
+                    .map(
+                      (feat) => `
+                    <li class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${accent}"></span>
+                      <span>${escapeHtml(feat)}</span>
+                    </li>
+                  `
+                    )
+                    .join("")}
+                </ul>
+              `
+                  : ""
+              }
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `
+        : "";
+
     modalBody.innerHTML = `
       <p class="text-base text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(project.overview)}</p>
+      ${appsSection}
       <div>
         <h4 class="font-display text-lg font-bold text-slate-900 dark:text-slate-50 mb-3">Architecture &amp; Product Highlights</h4>
         <ul class="space-y-2.5">
